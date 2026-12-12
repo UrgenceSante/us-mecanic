@@ -1,14 +1,14 @@
-import { Alert, FormLabel, TextField } from "@mui/material";
+import { Alert, TextField } from "@mui/material";
 import { useState } from "react";
 import AmountField from "../../../shared/components/AmountField";
 import FormDialog from "../../../shared/components/FormDialog";
 import FrenchDateField from "../../../shared/components/FrenchDateField";
 import { parseAmount } from "../../../shared/format/parseAmount";
 import useFormErrors from "../../../shared/hooks/useFormErrors";
-import DocumentFilePicker from "../../documents/components/DocumentFilePicker";
 import GarageSelect from "../../garages/components/GarageSelect";
 import { futureDateError, todayLocalIso } from "../../mileage/types/date";
 import type { DeadlineCompletionInput, VehicleDeadline } from "../types/vehicleDeadline";
+import ReceiptField from "./ReceiptField";
 
 interface CompleteDeadlineDialogProps {
   deadline: VehicleDeadline;
@@ -150,10 +150,7 @@ export default function CompleteDeadlineDialog({
         slotProps={{ htmlInput: { maxLength: 500 } }}
         onChange={(e) => setComment(e.target.value)}
       />
-      <FormLabel component="div" sx={{ marginTop: 1, marginBottom: 0.5 }}>
-        Justificatif (PDF, JPEG, PNG, 10 Mo max)
-      </FormLabel>
-      <DocumentFilePicker
+      <ReceiptField
         file={receipt}
         error={receiptError}
         onChange={(file, problem) => {

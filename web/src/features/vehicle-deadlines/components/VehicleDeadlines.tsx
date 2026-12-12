@@ -4,7 +4,7 @@ import { useState } from "react";
 import useNotifSnack from "../../../hooks/useNotifSnack";
 import { useDeadlineTypes } from "../../deadline-types/api/deadlineTypeQueries";
 import type { VehicleStatus } from "../../vehicles/types/vehicle";
-import { RECEIPT_FAILED_MESSAGE } from "../api/completeWithReceipt";
+import { RECEIPT_FAILED_DURATION_MS, receiptFailedMessage } from "../api/completeWithReceipt";
 import { completionFlow } from "../api/completionFlow";
 import { deadlineErrorMessage } from "../api/vehicleDeadlineErrors";
 import { useAddVehicleDeadline, useCompleteVehicleDeadline, useVehicleDeadlines } from "../api/vehicleDeadlineQueries";
@@ -50,7 +50,7 @@ export default function VehicleDeadlines({ vehicleId, status, currentMileage }: 
   const submitComplete = (input: DeadlineCompletionInput, receipt: File | null) =>
     complete.mutate({ input, receipt }, {
       onSuccess: ({ receiptFailed }) => {
-        if (receiptFailed) notifyWarning(RECEIPT_FAILED_MESSAGE);
+        if (receiptFailed) notifyWarning(receiptFailedMessage(), RECEIPT_FAILED_DURATION_MS);
         else notifySuccess("Échéance réalisée");
         closeComplete();
       },

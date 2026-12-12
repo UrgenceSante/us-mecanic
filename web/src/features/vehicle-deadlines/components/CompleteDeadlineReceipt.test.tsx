@@ -28,7 +28,7 @@ async function openAndSubmit(file: File | null) {
     </QueryClientProvider>,
   );
   fireEvent.click(await screen.findByRole("button", { name: "Marquer réalisée : Contrôle technique" }));
-  expect(screen.getByText("Justificatif (PDF, JPEG, PNG, 10 Mo max)")).toBeInTheDocument();
+  expect(screen.getByRole("group", { name: "Justificatif (facultatif)" })).toBeInTheDocument();
   if (file) fireEvent.change(screen.getByTestId("document-file-input"), { target: { files: [file] } });
   fireEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
 }
@@ -65,7 +65,8 @@ describe("Marquer réalisée avec justificatif", () => {
 
     await waitFor(() =>
       expect(notif.notifyWarning).toHaveBeenCalledWith(
-        "Échéance enregistrée, mais le justificatif n'a pas pu être joint : ajoutez-le depuis le carnet d'entretien.",
+        "Échéance réalisée ; le document n'a pas pu être joint, ajoutez-le depuis le carnet d'entretien.",
+        10000,
       ),
     );
     expect(notif.notifySuccess).not.toHaveBeenCalled();
@@ -77,5 +78,19 @@ describe("Marquer réalisée avec justificatif", () => {
 
     expect(await screen.findByText(/Format non accepté/)).toBeInTheDocument();
     expect(api.completeVehicleDeadline).not.toHaveBeenCalled();
+  });
+
+  it("fichier trop volumineux : refusé, et « Retirer » permet d'enregistrer sans fichier", async () => {
+    const big = new File(["x"], "gros.pdf", { type: "application/pdf" });
+    Object.defineProperty(big, "size", { value: 11 * 1024 * 1024 });
+    await openAndSubmit(big);
+
+    expect(await screen.findByText(/trop volumineux/)).toBeInTheDocument();
+    expect(api.completeVehicleDeadline).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Retirer" }));
+    fireEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
+
+    await waitFor(() => expect(notif.notifySuccess).toHaveBeenCalledWith("Échéance réalisée"));
+    expect(documentsApi.addInvoice).not.toHaveBeenCalled();
   });
 });
