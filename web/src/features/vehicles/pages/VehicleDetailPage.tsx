@@ -17,6 +17,7 @@ import ImmobilizingProblemBanner from "../../issues/components/ImmobilizingProbl
 import VehicleProblems from "../../issues/components/VehicleProblems";
 import VehicleExpenses from "../../costs/components/VehicleExpenses";
 import VehicleLoans from "../../costs/components/VehicleLoans";
+import VehicleDocuments from "../../documents/components/VehicleDocuments";
 import VehicleFormDialog from "../components/VehicleFormDialog";
 import RentalHeaderNotice from "../../rentals/components/RentalHeaderNotice";
 import VehicleRentals from "../../rentals/components/VehicleRentals";
@@ -107,6 +108,8 @@ export default function VehicleDetailPage() {
       <VehicleDeadlines vehicleId={data.id} status={data.status} currentMileage={data.currentMileage} />
 
       <VehicleRentals vehicle={data} onFillOwner={() => setEditing(true)} />
+
+      <VehicleDocuments vehicleId={data.id} />
 
       <VehicleMaintenanceLog vehicleId={data.id} status={data.status} currentMileage={data.currentMileage} />
 
