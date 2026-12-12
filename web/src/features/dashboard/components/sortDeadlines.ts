@@ -13,7 +13,10 @@ export function sortDeadlines(deadlines: DashboardDeadline[]): DashboardDeadline
   });
 }
 
-export function countDeadlines(deadlines: DashboardDeadline[]): { overdue: number; dueSoon: number } {
-  const overdue = deadlines.filter((d) => d.status === "Overdue").length;
-  return { overdue, dueSoon: deadlines.length - overdue };
+/** Sépare une liste triée en échéances dépassées et proches. */
+export function groupDeadlines(deadlines: DashboardDeadline[]): { overdue: DashboardDeadline[]; dueSoon: DashboardDeadline[] } {
+  return {
+    overdue: deadlines.filter((d) => d.status === "Overdue"),
+    dueSoon: deadlines.filter((d) => d.status !== "Overdue"),
+  };
 }

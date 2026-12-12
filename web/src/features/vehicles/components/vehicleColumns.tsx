@@ -7,6 +7,9 @@ import { formatDateOnly } from "./vehicleForm";
 import VehicleStatusChip from "./VehicleStatusChip";
 import { currentUserLabel } from "./vehicleUserLabel";
 
+/** Texte de cellule centré verticalement, comme les cellules de texte simples de la grille. */
+const cellText = { display: "flex", alignItems: "center", height: "100%" };
+
 /** Sous `xl` (1536 px) : colonnes les moins utiles masquées pour tenir sans défilement horizontal à 1440 px. */
 export const desktopHiddenColumns = {
   internalNumber: false,
@@ -58,7 +61,7 @@ export const vehicleColumns: GridColDef<Vehicle>[] = [
       params.row.owner ? (
         params.value
       ) : (
-        <Typography variant="body2" color="warning.main">
+        <Typography variant="body2" color="warning.main" sx={cellText}>
           À renseigner
         </Typography>
       ),
@@ -72,13 +75,13 @@ export const vehicleColumns: GridColDef<Vehicle>[] = [
       params.row.currentUser.company ? (
         params.value
       ) : (
-        <Typography variant="body2" color="text.secondary">
+        <Typography variant="body2" color="text.secondary" sx={cellText}>
           {params.value}
         </Typography>
       ),
   },
-  { field: "brand", headerName: "Marque", flex: 1, minWidth: 70 },
-  { field: "model", headerName: "Modèle", flex: 1, minWidth: 70 },
+  { field: "brand", headerName: "Marque", flex: 1, minWidth: 100 },
+  { field: "model", headerName: "Modèle", flex: 1, minWidth: 100 },
   {
     field: "firstRegistrationDate",
     headerName: "Mise en circulation",

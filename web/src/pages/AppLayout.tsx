@@ -5,9 +5,8 @@ import {
   Box,
   Container,
   Toolbar,
-  useMediaQuery,
-  useTheme,
 } from "@mui/material";
+import useBelow from "../shared/hooks/useBelow";
 import logo from "../Assets/Images/logo-us.png";
 import UserAvatar from "../components/User/UserAvatar";
 import SkipLink from "../shared/components/SkipLink";
@@ -15,8 +14,7 @@ import DesktopNav from "./layout/DesktopNav";
 import MobileNav from "./layout/MobileNav";
 
 export default function AppLayout() {
-  const theme = useTheme();
-  const isDesktop = useMediaQuery(theme.breakpoints.up("sm"));
+  const isDesktop = !useBelow("sm");
 
   return (
     <Box display={"flex"} flexDirection={"column"} gap={2} height={"100%"}>

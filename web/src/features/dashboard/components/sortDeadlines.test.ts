@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { DashboardDeadline } from "../types/dashboard";
-import { countDeadlines, sortDeadlines } from "./sortDeadlines";
+import { groupDeadlines, sortDeadlines } from "./sortDeadlines";
 
 const make = (id: string, status: DashboardDeadline["status"], dueDate: string | null): DashboardDeadline => ({
   id,
@@ -31,8 +31,10 @@ describe("sortDeadlines", () => {
     expect(input[0].id).toBe("soon-late");
   });
 
-  it("compte dépassées et proches", () => {
+  it("sépare dépassées et proches", () => {
     const list = [make("a", "Overdue", null), make("b", "DueSoon", null), make("c", "DueSoon", null)];
-    expect(countDeadlines(list)).toEqual({ overdue: 1, dueSoon: 2 });
+    const groups = groupDeadlines(list);
+    expect(groups.overdue.map((d) => d.id)).toEqual(["a"]);
+    expect(groups.dueSoon.map((d) => d.id)).toEqual(["b", "c"]);
   });
 });

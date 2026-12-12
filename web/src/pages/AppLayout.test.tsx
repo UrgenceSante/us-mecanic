@@ -11,9 +11,10 @@ import AppLayout from "./AppLayout";
 
 vi.mock("../components/User/UserAvatar", () => ({ default: () => null }));
 
-function mockMatchMedia(matches: boolean) {
+/** `desktop` : seules les requêtes « largeur minimale » correspondent (écran large). */
+function mockMatchMedia(desktop: boolean) {
   window.matchMedia = vi.fn().mockImplementation((query: string) => ({
-    matches,
+    matches: desktop ? query.includes("min-width") : query.includes("max-width"),
     media: query,
     addEventListener: vi.fn(),
     removeEventListener: vi.fn(),
