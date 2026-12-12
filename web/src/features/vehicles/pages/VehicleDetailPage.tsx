@@ -109,6 +109,8 @@ export default function VehicleDetailPage() {
 
       <VehicleRentals vehicle={data} onFillOwner={() => setEditing(true)} />
 
+      <VehicleDocuments vehicleId={data.id} />
+
       <VehicleMaintenanceLog vehicleId={data.id} status={data.status} currentMileage={data.currentMileage} />
 
       <VehicleProblems vehicleId={data.id} />
@@ -116,8 +118,6 @@ export default function VehicleDetailPage() {
       <VehicleExpenses vehicleId={data.id} status={data.status} />
 
       <VehicleLoans vehicleId={data.id} status={data.status} />
-
-      <VehicleDocuments vehicleId={data.id} />
 
       <VehicleStatusActions status={data.status} disabled={changeStatus.isPending} onChange={handleStatus} />
 

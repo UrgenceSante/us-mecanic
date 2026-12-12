@@ -14,12 +14,21 @@ describe("validateDocumentFile", () => {
     expect(validateDocumentFile(file("application/pdf", MAX_DOCUMENT_BYTES + 1))).toBe(SIZE_ERROR);
     expect(validateDocumentFile(file("application/pdf", MAX_DOCUMENT_BYTES))).toBeNull();
   });
+  it("se rabat sur l'extension quand le type est vide", () => {
+    const named = (name: string) => new File([new Uint8Array(10)], name, { type: "" });
+    expect(validateDocumentFile(named("scan.PDF"))).toBeNull();
+    expect(validateDocumentFile(named("photo.jpg"))).toBeNull();
+    expect(validateDocumentFile(named("photo.heic"))).toBe(TYPE_ERROR);
+  });
   it("refuse un fichier vide", () => {
     expect(validateDocumentFile(file("application/pdf", 0))).toBe("Le fichier est vide.");
   });
 });
 
 describe("formatFileSize", () => {
+  it("affiche en octets sous 1 Ko", () => {
+    expect(formatFileSize(500)).toBe("500 o");
+  });
   it("affiche des Ko puis des Mo", () => {
     expect(formatFileSize(2048)).toContain("2 Ko");
     expect(formatFileSize(3 * 1024 * 1024)).toContain("3 Mo");

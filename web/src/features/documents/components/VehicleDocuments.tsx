@@ -65,7 +65,7 @@ export default function VehicleDocuments({ vehicleId }: VehicleDocumentsProps) {
             onChange={(event) => setCategoryId(event.target.value || null)}
             sx={{ minWidth: 200 }}
           >
-            <MenuItem value="">Toutes</MenuItem>
+            <MenuItem value="">Toutes les catégories</MenuItem>
             {(categories.data ?? []).map((category) => (
               <MenuItem key={category.id} value={category.id}>
                 {category.name}

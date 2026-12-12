@@ -1,3 +1,4 @@
+import { isAxiosError } from "axios";
 import { problemMessage } from "../../../shared/api/problemMessage";
 import { mileageErrorCode } from "../../mileage/api/mileageErrors";
 
@@ -10,12 +11,15 @@ const messages: Record<string, string> = {
   "document.file_too_large": "Fichier trop volumineux (10 Mo maximum).",
   "document.file_type_unsupported": "Format non accepté : PDF, JPEG ou PNG uniquement.",
   "document_category.inactive": "Cette catégorie est désactivée : choisissez une catégorie active.",
-  "document_category.not_found": "Cette catégorie n'existe pas.",
   "vehicle.not_found": "Ce véhicule n'existe plus.",
 };
 
-/** Message français d'une erreur de document, selon le code métier (repli sur le titre ProblemDetails). */
+const FALLBACK = "Une erreur est survenue, réessayez.";
+
+/** Message français d'une erreur de document, selon le code métier (repli français, jamais un titre HTTP anglais). */
 export function documentErrorMessage(error: unknown): string {
   const code = mileageErrorCode(error);
-  return (code && messages[code]) || problemMessage(error);
+  if (code && messages[code]) return messages[code];
+  if (isAxiosError(error) && error.response) return FALLBACK;
+  return problemMessage(error, FALLBACK);
 }

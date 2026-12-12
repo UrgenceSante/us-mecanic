@@ -1,3 +1,4 @@
+import { isAxiosError } from "axios";
 import { apiClient } from "../../../api/client";
 import type { DocumentUpload, VehicleDocument } from "../types/document";
 
@@ -28,9 +29,25 @@ export async function deleteDocument(vehicleId: string, documentId: string): Pro
 
 /** Récupère le contenu avec le jeton (client authentifié) : jamais de jeton dans une URL. */
 export async function fetchDocumentContent(vehicleId: string, documentId: string): Promise<Blob> {
-  const { data } = await apiClient.get<Blob>(`${base(vehicleId)}/${documentId}/content`, {
-    responseType: "blob",
-    timeout: TRANSFER_TIMEOUT_MS,
-  });
-  return data;
+  try {
+    const { data } = await apiClient.get<Blob>(`${base(vehicleId)}/${documentId}/content`, {
+      responseType: "blob",
+      timeout: TRANSFER_TIMEOUT_MS,
+    });
+    return data;
+  } catch (error) {
+    throw await readBlobProblem(error);
+  }
+}
+
+/** Avec `responseType: "blob"`, le ProblemDetails d'une erreur arrive en Blob : on le relit en JSON. */
+async function readBlobProblem(error: unknown): Promise<unknown> {
+  if (isAxiosError(error) && error.response?.data instanceof Blob) {
+    try {
+      error.response.data = JSON.parse(await error.response.data.text());
+    } catch {
+      // Corps illisible : l'erreur reste telle quelle.
+    }
+  }
+  return error;
 }

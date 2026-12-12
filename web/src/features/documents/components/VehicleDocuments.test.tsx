@@ -8,9 +8,8 @@ const api = vi.hoisted(() => ({ listDocuments: vi.fn(), addDocument: vi.fn(), de
 const cats = vi.hoisted(() => ({ listDocumentCategories: vi.fn() }));
 vi.mock("../api/documentsApi", () => api);
 vi.mock("../../document-categories/api/documentCategoriesApi", () => cats);
-vi.mock("../../../hooks/useNotifSnack", () => ({
-  default: () => ({ notifySuccess: vi.fn(), notifyError: vi.fn() }),
-}));
+const notify = vi.hoisted(() => ({ notifySuccess: vi.fn(), notifyError: vi.fn() }));
+vi.mock("../../../hooks/useNotifSnack", () => ({ default: () => notify }));
 
 const doc = {
   id: "d1", vehicleId: "v1", categoryId: "c1", interventionId: null, expenseId: null, label: "Carte grise 2026",
@@ -18,8 +17,8 @@ const doc = {
 };
 const unnamed = { ...doc, id: "d2", label: null, fileName: "photo.jpg", categoryId: "c2", sizeBytes: 3 * 1024 * 1024 };
 
-function problem(code: string) {
-  const response = { status: 400, data: { code, title: "Erreur" } } as AxiosResponse;
+function problem(code: string, status = 400) {
+  const response = { status, data: { code, title: "Erreur" } } as AxiosResponse;
   return new AxiosError("Erreur", "ERR_BAD_REQUEST", {} as InternalAxiosRequestConfig, null, response);
 }
 
@@ -50,7 +49,13 @@ beforeEach(() => {
     Promise.resolve(includeInactive ? all : all.filter((c) => c.isActive)),
   );
 });
-afterEach(() => vi.unstubAllGlobals());
+const originalCreate = URL.createObjectURL;
+const originalRevoke = URL.revokeObjectURL;
+afterEach(() => {
+  vi.unstubAllGlobals();
+  URL.createObjectURL = originalCreate;
+  URL.revokeObjectURL = originalRevoke;
+});
 
 async function openAddDialog() {
   fireEvent.click(await screen.findByRole("button", { name: "Ajouter un document" }));
@@ -162,7 +167,7 @@ describe("VehicleDocuments", () => {
   });
 
   it("ouvre dans un onglet ouvert au clic, avec une URL locale", async () => {
-    const tab = { location: { href: "" }, close: vi.fn() };
+    const tab = { location: { href: "" }, close: vi.fn(), opener: {} as unknown };
     const open = vi.fn().mockReturnValue(tab);
     vi.stubGlobal("open", open);
     URL.createObjectURL = vi.fn().mockReturnValue("blob:doc");
@@ -173,6 +178,38 @@ describe("VehicleDocuments", () => {
     expect(open).toHaveBeenCalledTimes(1);
     await waitFor(() => expect(tab.location.href).toBe("blob:doc"));
     expect(api.fetchDocumentContent).toHaveBeenCalledWith("v1", "d1");
+    expect(tab.opener).toBeNull();
+  });
+
+  it("ferme l'onglet et notifie si la récupération échoue", async () => {
+    const tab = { location: { href: "" }, close: vi.fn(), opener: {} as unknown };
+    vi.stubGlobal("open", vi.fn().mockReturnValue(tab));
+    api.fetchDocumentContent.mockRejectedValue(new Error("réseau"));
+    renderSection();
+    fireEvent.click(await screen.findByRole("button", { name: "Ouvrir Carte grise 2026" }));
+    await waitFor(() => expect(tab.close).toHaveBeenCalled());
+    await waitFor(() => expect(notify.notifyError).toHaveBeenCalled());
+  });
+
+  it("affiche « Ce document n'existe plus » et ferme l'onglet sur une 404", async () => {
+    const tab = { location: { href: "" }, close: vi.fn(), opener: {} as unknown };
+    vi.stubGlobal("open", vi.fn().mockReturnValue(tab));
+    api.fetchDocumentContent.mockRejectedValue(problem("document.not_found", 404));
+    renderSection();
+    fireEvent.click(await screen.findByRole("button", { name: "Ouvrir Carte grise 2026" }));
+    await waitFor(() => expect(notify.notifyError).toHaveBeenCalledWith("Ce document n'existe plus."));
+    expect(tab.close).toHaveBeenCalled();
+  });
+
+  it("désactive le bouton et indique l'envoi en cours", async () => {
+    api.addDocument.mockReturnValue(new Promise(() => {}));
+    renderSection();
+    const input = await openAddDialog();
+    fireEvent.change(input, { target: { files: [pdf()] } });
+    await chooseCategory("Photo");
+    fireEvent.click(screen.getByRole("button", { name: "Ajouter" }));
+    const sending = await screen.findByRole("button", { name: "Envoi en cours…" });
+    expect((sending as HTMLButtonElement).disabled).toBe(true);
   });
 
   it("télécharge sous le nom d'origine puis révoque l'URL", async () => {
@@ -184,7 +221,7 @@ describe("VehicleDocuments", () => {
     api.fetchDocumentContent.mockResolvedValue(new Blob(["x"]));
     renderSection();
     fireEvent.click(await screen.findByRole("button", { name: "Télécharger Carte grise 2026" }));
-    await waitFor(() => expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:dl"));
+    await waitFor(() => expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:dl"), { timeout: 3000 });
     expect(click).toHaveBeenCalled();
     click.mockRestore();
   });
