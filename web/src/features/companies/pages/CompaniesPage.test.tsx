@@ -8,6 +8,7 @@ const api = vi.hoisted(() => ({
   createCompany: vi.fn(),
   renameCompany: vi.fn(),
   deactivateCompany: vi.fn(),
+  reactivateCompany: vi.fn(),
 }));
 vi.mock("../api/companiesApi", () => api);
 vi.mock("../../../hooks/useNotifSnack", () => ({
@@ -110,5 +111,26 @@ describe("CompaniesPage", () => {
     renderPage();
 
     expect(await screen.findByText("Aucune société.")).toBeInTheDocument();
+  });
+
+  it("réactive une valeur désactivée après confirmation", async () => {
+    api.reactivateCompany.mockResolvedValue({ id: "g2", name: "Ancienne société", isActive: true });
+    renderPage();
+    await screen.findByText("Ancienne société");
+
+    fireEvent.click(screen.getByRole("button", { name: "Réactiver Ancienne société" }));
+    expect(api.reactivateCompany).not.toHaveBeenCalled();
+    fireEvent.click(await screen.findByRole("button", { name: "Réactiver" }));
+
+    await waitFor(() => expect(api.reactivateCompany).toHaveBeenCalledWith("g2"));
+  });
+
+  it("propose « Réactiver » sur les cartes mobiles des valeurs désactivées uniquement", async () => {
+    mockMatchMedia(true);
+    renderPage();
+
+    await screen.findAllByTestId("list-card");
+    expect(screen.getByRole("button", { name: "Réactiver Ancienne société" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Réactiver Ambulances Nord" })).not.toBeInTheDocument();
   });
 });

@@ -20,3 +20,8 @@ export async function deactivateProblemReference(route: string, id: string): Pro
   const { data } = await apiClient.post<ProblemReference>(`${route}/${id}/deactivate`);
   return data;
 }
+
+export async function reactivateProblemReference(route: string, id: string): Promise<ProblemReference> {
+  const { data } = await apiClient.post<ProblemReference>(`${route}/${id}/reactivate`);
+  return data;
+}

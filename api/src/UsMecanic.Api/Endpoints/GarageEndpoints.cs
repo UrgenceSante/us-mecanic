@@ -31,6 +31,10 @@ internal static class GarageEndpoints
                 (await useCase.ExecuteAsync(id, ct)).ToOk())
             .WithSummary("Désactive un garage (il n'est plus proposé mais reste affiché sur les interventions)");
 
+        garages.MapPost("/{id:guid}/reactivate", async (Guid id, ReactivateGarage useCase, CancellationToken ct) =>
+                (await useCase.ExecuteAsync(id, ct)).ToOk())
+            .WithSummary("Réactive une valeur désactivée (idempotent : sans effet si déjà active)");
+
         return app;
     }
 }

@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { vehicleKeys } from "../../vehicles/api/vehicleQueries";
 import {
   createVehicleType,
-  deactivateVehicleType,
+  deactivateVehicleType, reactivateVehicleType,
   listVehicleTypes,
   renameVehicleType,
 } from "./vehicleTypesApi";
@@ -45,4 +45,9 @@ export function useRenameVehicleType() {
 export function useDeactivateVehicleType() {
   const onSuccess = useInvalidateTypes();
   return useMutation({ mutationFn: (id: string) => deactivateVehicleType(id), onSuccess });
+}
+
+export function useReactivateVehicleType() {
+  const onSuccess = useInvalidateTypes();
+  return useMutation({ mutationFn: (id: string) => reactivateVehicleType(id), onSuccess });
 }

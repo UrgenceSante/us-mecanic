@@ -36,6 +36,10 @@ internal static class DeadlineTypeEndpoints
                 (await useCase.ExecuteAsync(id, ct)).ToOk())
             .WithSummary("Désactive un type d'échéance (il n'est plus proposé mais reste affiché sur les échéances existantes)");
 
+        types.MapPost("/{id:guid}/reactivate", async (Guid id, ReactivateDeadlineType useCase, CancellationToken ct) =>
+                (await useCase.ExecuteAsync(id, ct)).ToOk())
+            .WithSummary("Réactive une valeur désactivée (idempotent : sans effet si déjà active)");
+
         types.MapPost("/{id:guid}/assign", async (Guid id, AssignRequest request, AssignDeadlineType useCase, CancellationToken ct) =>
                 (await useCase.ExecuteAsync(id, request.VehicleTypeIds, request.LastDoneDate, ct)).ToOk())
             .WithSummary("Ajoute le type d'échéance (périodicité par défaut) aux véhicules d'un ou plusieurs types de véhicule ; renvoie le bilan");

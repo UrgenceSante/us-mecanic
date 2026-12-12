@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   createExpenseCategory,
-  deactivateExpenseCategory,
+  deactivateExpenseCategory, reactivateExpenseCategory,
   listExpenseCategories,
   renameExpenseCategory,
 } from "./expenseCategoriesApi";
@@ -39,4 +39,9 @@ export function useRenameExpenseCategory() {
 export function useDeactivateExpenseCategory() {
   const onSuccess = useInvalidateExpenseCategories();
   return useMutation({ mutationFn: (id: string) => deactivateExpenseCategory(id), onSuccess });
+}
+
+export function useReactivateExpenseCategory() {
+  const onSuccess = useInvalidateExpenseCategories();
+  return useMutation({ mutationFn: (id: string) => reactivateExpenseCategory(id), onSuccess });
 }

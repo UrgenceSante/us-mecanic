@@ -22,3 +22,8 @@ export async function deactivateExpenseCategory(id: string): Promise<ExpenseCate
   const { data } = await apiClient.post<ExpenseCategory>(`${BASE}/${id}/deactivate`);
   return data;
 }
+
+export async function reactivateExpenseCategory(id: string): Promise<ExpenseCategory> {
+  const { data } = await apiClient.post<ExpenseCategory>(`${BASE}/${id}/reactivate`);
+  return data;
+}
