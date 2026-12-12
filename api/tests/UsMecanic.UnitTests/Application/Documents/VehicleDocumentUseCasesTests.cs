@@ -1,5 +1,6 @@
 using UsMecanic.Application.Documents;
 using UsMecanic.Application.Mileage;
+using UsMecanic.Domain.Common;
 using UsMecanic.Domain.Documents;
 using UsMecanic.Domain.Vehicles;
 using UsMecanic.UnitTests.TestDoubles;
@@ -22,6 +23,18 @@ public class VehicleDocumentUseCasesTests
     private ListVehicleDocuments List => new(Guard, _documents, new InvoiceAttachmentLabeler(_interventions, _expenses));
 
     private AddVehicleDocument Add => new(Guard, _categories, _documents, _documents, _clock);
+
+    [Fact]
+    public async Task Refuse_invoicesOnly_combine_a_une_categorie()
+    {
+        var vehicle = _vehicles.Seed("AB-123-CD");
+
+        var result = await List.ExecuteAsync(vehicle.Id, Guid.NewGuid(), true, CancellationToken.None);
+
+        Assert.True(result.IsFailure);
+        Assert.Equal("documents.filter_conflict", result.Error!.Code);
+        Assert.Equal(ErrorKind.Validation, result.Error.Kind);
+    }
 
     [Fact]
     public async Task Ajoute_un_document_avec_son_contenu()
