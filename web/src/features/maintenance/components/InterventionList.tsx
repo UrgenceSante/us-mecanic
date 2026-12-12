@@ -3,11 +3,13 @@ import DeleteIcon from "@mui/icons-material/Delete";
 import { Button, Chip, Divider, IconButton, Stack, Tooltip, Typography } from "@mui/material";
 import { Fragment } from "react";
 import Amount from "../../../shared/components/Amount";
+import InvoiceActions from "../../documents/components/InvoiceActions";
 import { formatKm } from "../../mileage/types/format";
 import { formatDateOnly } from "../../vehicles/components/vehicleForm";
 import type { Intervention } from "../types/intervention";
 
 interface InterventionListProps {
+  vehicleId: string;
   interventions: Intervention[];
   /** Absent pour un véhicule sorti du parc : l'action « Supprimer » est alors masquée. */
   onDelete?: (intervention: Intervention) => void;
@@ -18,7 +20,7 @@ interface InterventionListProps {
 const touchTarget = { minWidth: 44, minHeight: 44 };
 
 /** Carnet d'entretien : interventions du plus récent au plus ancien (ordre fourni par l'API). */
-export default function InterventionList({ interventions, onDelete, onEditAmount }: InterventionListProps) {
+export default function InterventionList({ vehicleId, interventions, onDelete, onEditAmount }: InterventionListProps) {
   return (
     <Stack gap={1} component="ul" sx={{ listStyle: "none", margin: 0, padding: 0 }}>
       {interventions.map((i, index) => (
@@ -47,6 +49,13 @@ export default function InterventionList({ interventions, onDelete, onEditAmount
                   + Montant
                 </Button>
               )}
+              <InvoiceActions
+                vehicleId={vehicleId}
+                target={{ kind: "intervention", id: i.id }}
+                date={formatDateOnly(i.date)}
+                documentCount={i.documentCount}
+                canAdd
+              />
               {onEditAmount && (
                 <Tooltip title="Modifier le montant">
                   <IconButton

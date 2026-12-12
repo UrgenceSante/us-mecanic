@@ -32,6 +32,11 @@ export async function deactivateDeadlineType(id: string): Promise<DeadlineType> 
   return data;
 }
 
+export async function reactivateDeadlineType(id: string): Promise<DeadlineType> {
+  const { data } = await apiClient.post<DeadlineType>(`${TYPES}/${id}/reactivate`);
+  return data;
+}
+
 export async function assignDeadlineType(
   id: string,
   input: AssignDeadlineTypeInput,

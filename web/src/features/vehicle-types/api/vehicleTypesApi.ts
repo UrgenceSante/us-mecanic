@@ -22,3 +22,8 @@ export async function deactivateVehicleType(id: string): Promise<VehicleType> {
   const { data } = await apiClient.post<VehicleType>(`${BASE}/${id}/deactivate`);
   return data;
 }
+
+export async function reactivateVehicleType(id: string): Promise<VehicleType> {
+  const { data } = await apiClient.post<VehicleType>(`${BASE}/${id}/reactivate`);
+  return data;
+}

@@ -8,6 +8,7 @@ const api = vi.hoisted(() => ({
   createProblemReference: vi.fn(),
   renameProblemReference: vi.fn(),
   deactivateProblemReference: vi.fn(),
+  reactivateProblemReference: vi.fn(),
 }));
 vi.mock("../api/problemReferencesApi", () => api);
 vi.mock("../../../hooks/useNotifSnack", () => ({
@@ -90,5 +91,18 @@ describe("ProblemReferencesPage", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Désactiver" }));
 
     await waitFor(() => expect(api.deactivateProblemReference).toHaveBeenCalledWith("api/problem-natures", "n1"));
+  });
+
+  it("réactive une valeur désactivée après confirmation", async () => {
+    api.listProblemReferences.mockResolvedValue([{ id: "n2", name: "Ancienne", isActive: false }]);
+    api.reactivateProblemReference.mockResolvedValue({ id: "n2", name: "Ancienne", isActive: true });
+    renderPage();
+    await screen.findByText("Ancienne");
+
+    fireEvent.click(screen.getByRole("button", { name: "Réactiver Ancienne" }));
+    expect(api.reactivateProblemReference).not.toHaveBeenCalled();
+    fireEvent.click(await screen.findByRole("button", { name: "Réactiver" }));
+
+    await waitFor(() => expect(api.reactivateProblemReference).toHaveBeenCalledWith("api/problem-natures", "n2"));
   });
 });

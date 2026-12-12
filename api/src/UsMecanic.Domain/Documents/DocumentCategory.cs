@@ -47,6 +47,8 @@ public sealed class DocumentCategory
 
     public void Deactivate() => IsActive = false;
 
+    public void Reactivate() => IsActive = true;
+
     /// <summary>
     /// Erreur à renvoyer si cette catégorie est choisie pour un nouveau document alors qu'elle est inactive ;
     /// <c>null</c> si elle est acceptée. Les documents déjà classés ne sont pas concernés.

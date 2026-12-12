@@ -22,3 +22,8 @@ export async function deactivateDocumentCategory(id: string): Promise<DocumentCa
   const { data } = await apiClient.post<DocumentCategory>(`${BASE}/${id}/deactivate`);
   return data;
 }
+
+export async function reactivateDocumentCategory(id: string): Promise<DocumentCategory> {
+  const { data } = await apiClient.post<DocumentCategory>(`${BASE}/${id}/reactivate`);
+  return data;
+}

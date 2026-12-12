@@ -15,6 +15,8 @@ export interface Intervention {
   amount: number | null;
   recordedAt: string;
   deadlines: InterventionDeadline[];
+  /** Nombre de documents joints (factures, devis…). */
+  documentCount: number;
 }
 
 export interface InterventionInput {

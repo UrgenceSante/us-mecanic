@@ -8,6 +8,7 @@ const api = vi.hoisted(() => ({
   createVehicleType: vi.fn(),
   renameVehicleType: vi.fn(),
   deactivateVehicleType: vi.fn(),
+  reactivateVehicleType: vi.fn(),
 }));
 vi.mock("../api/vehicleTypesApi", () => api);
 vi.mock("../../../hooks/useNotifSnack", () => ({
@@ -80,5 +81,17 @@ describe("VehicleTypesPage", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Désactiver" }));
 
     await waitFor(() => expect(api.deactivateVehicleType).toHaveBeenCalledWith("t1"));
+  });
+
+  it("réactive une valeur désactivée après confirmation", async () => {
+    api.reactivateVehicleType.mockResolvedValue({ id: "t2", name: "Sang", isActive: true });
+    renderPage();
+    await screen.findByText("Sang");
+
+    fireEvent.click(screen.getByRole("button", { name: "Réactiver Sang" }));
+    expect(api.reactivateVehicleType).not.toHaveBeenCalled();
+    fireEvent.click(await screen.findByRole("button", { name: "Réactiver" }));
+
+    await waitFor(() => expect(api.reactivateVehicleType).toHaveBeenCalledWith("t2"));
   });
 });

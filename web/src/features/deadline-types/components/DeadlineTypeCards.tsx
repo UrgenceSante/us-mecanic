@@ -3,6 +3,7 @@ import ActiveStatusChip from "../../../shared/components/ActiveStatusChip";
 import EditIcon from "@mui/icons-material/Edit";
 import PlaylistAddIcon from "@mui/icons-material/PlaylistAdd";
 import { IconButton, Stack, Typography } from "@mui/material";
+import ReactivateButton from "../../../shared/components/ReactivateButton";
 import ListCard from "../../../shared/components/ListCard";
 import type { DeadlineType } from "../types/deadlineType";
 import { formatPeriodicity, formatThresholds } from "../types/format";
@@ -13,12 +14,14 @@ interface Props {
   onEdit: (type: DeadlineType) => void;
   onAssign: (type: DeadlineType) => void;
   onDeactivate: (type: DeadlineType) => void;
+  reactivating: boolean;
+  onReactivate: (type: DeadlineType) => void;
 }
 
 const touchTarget = { width: 44, height: 44 };
 
 /** Rendu mobile : un type d'échéance par carte. Les seuils globaux ne sont pas répétés. */
-export default function DeadlineTypeCards({ types, deactivating, onEdit, onAssign, onDeactivate }: Props) {
+export default function DeadlineTypeCards({ types, deactivating, onEdit, onAssign, onDeactivate, reactivating, onReactivate }: Props) {
   return (
     <Stack gap={1} padding={1}>
       <Stack gap={1} role="list" aria-label="Types d'échéance">
@@ -57,6 +60,9 @@ export default function DeadlineTypeCards({ types, deactivating, onEdit, onAssig
                     >
                       <BlockIcon />
                     </IconButton>
+                  )}
+                  {!type.isActive && (
+                    <ReactivateButton touch name={type.name} disabled={reactivating} onClick={() => onReactivate(type)} />
                   )}
                 </Stack>
               </Stack>

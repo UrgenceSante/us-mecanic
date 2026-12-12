@@ -52,20 +52,24 @@ public static class DependencyInjection
         services.AddScoped<CreateVehicleType>();
         services.AddScoped<RenameVehicleType>();
         services.AddScoped<DeactivateVehicleType>();
+        services.AddScoped<ReactivateVehicleType>();
 
         services.AddScoped<ListGarages>();
         services.AddScoped<CreateGarage>();
         services.AddScoped<RenameGarage>();
         services.AddScoped<DeactivateGarage>();
+        services.AddScoped<ReactivateGarage>();
         services.AddScoped<ListExpenseCategories>();
         services.AddScoped<CreateExpenseCategory>();
         services.AddScoped<RenameExpenseCategory>();
         services.AddScoped<DeactivateExpenseCategory>();
+        services.AddScoped<ReactivateExpenseCategory>();
 
         services.AddScoped<ListDocumentCategories>();
         services.AddScoped<CreateDocumentCategory>();
         services.AddScoped<RenameDocumentCategory>();
         services.AddScoped<DeactivateDocumentCategory>();
+        services.AddScoped<ReactivateDocumentCategory>();
         services.AddScoped<AddVehicleDocument>();
         services.AddScoped<ListVehicleDocuments>();
         services.AddScoped<InvoiceAttachmentLabeler>();
@@ -77,6 +81,7 @@ public static class DependencyInjection
         services.AddScoped<CreateCompany>();
         services.AddScoped<RenameCompany>();
         services.AddScoped<DeactivateCompany>();
+        services.AddScoped<ReactivateCompany>();
 
         services.AddScoped<ExpenseDtoFactory>();
         services.AddScoped<ListExpenses>();
@@ -88,6 +93,7 @@ public static class DependencyInjection
         services.AddScoped(typeof(CreateProblemReference<>));
         services.AddScoped(typeof(RenameProblemReference<>));
         services.AddScoped(typeof(DeactivateProblemReference<>));
+        services.AddScoped(typeof(ReactivateProblemReference<>));
 
         services.AddScoped<InterventionDtoFactory>();
         services.AddScoped<ListInterventions>();
@@ -110,6 +116,7 @@ public static class DependencyInjection
         services.AddScoped<CreateDeadlineType>();
         services.AddScoped<UpdateDeadlineType>();
         services.AddScoped<DeactivateDeadlineType>();
+        services.AddScoped<ReactivateDeadlineType>();
         services.AddScoped<GetDeadlineThresholds>();
         services.AddScoped<UpdateDeadlineThresholds>();
         services.AddScoped<MileageVehicleGuard>();
