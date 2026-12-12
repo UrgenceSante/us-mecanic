@@ -1,5 +1,6 @@
 import { Link as MuiLink, Stack, Typography } from "@mui/material";
 import { Link } from "react-router";
+import { dashboardOrigin } from "../types/problemOrigin";
 import ListCard from "../../../shared/components/ListCard";
 import { formatDateOnly } from "../../vehicles/components/vehicleForm";
 import { problemStatusLabels } from "../types/labels";
@@ -19,7 +20,7 @@ export default function FleetProblemCards({ problems }: { problems: FleetProblem
                 {vehicle.licensePlate}
               </MuiLink>
             </Stack>
-            <MuiLink component={Link} to={`/problems/${problem.id}`} sx={{ overflowWrap: "anywhere" }}>
+            <MuiLink component={Link} to={`/problems/${problem.id}`} state={{ origin: dashboardOrigin }} sx={{ overflowWrap: "anywhere" }}>
               {problem.description}
             </MuiLink>
             <Typography variant="body2" color="text.secondary">

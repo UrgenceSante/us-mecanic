@@ -3,7 +3,8 @@ import type { ProblemReferenceKind } from "../types/problemReference";
 import { problemReferenceConfig } from "./referenceConfigs";
 import {
   createProblemReference,
-  deactivateProblemReference, reactivateProblemReference,
+  deactivateProblemReference,
+  reactivateProblemReference,
   listProblemReferences,
   renameProblemReference,
 } from "./problemReferencesApi";

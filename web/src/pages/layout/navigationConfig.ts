@@ -24,6 +24,12 @@ export const adminNavItems: NavItem[] = [
   { label: "Abonnements", to: "/notification-subscriptions" },
 ];
 
+/** Accueil de l'administration, en tête du menu. */
+export const adminHomeItem: NavItem = { label: "Vue d'ensemble", to: "/admin", end: true };
+
+/** Entrées du menu Administration : l'accueil, puis les référentiels. */
+export const adminMenuItems: NavItem[] = [adminHomeItem, ...adminNavItems];
+
 export function isNavItemActive(item: NavItem, pathname: string): boolean {
   if (item.end) return pathname === item.to;
   return pathname === item.to || pathname.startsWith(`${item.to}/`);

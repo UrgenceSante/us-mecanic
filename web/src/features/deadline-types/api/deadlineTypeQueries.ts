@@ -4,7 +4,8 @@ import { vehicleDeadlineKeys } from "../../vehicle-deadlines/api/vehicleDeadline
 import {
   assignDeadlineType,
   createDeadlineType,
-  deactivateDeadlineType, reactivateDeadlineType,
+  deactivateDeadlineType,
+  reactivateDeadlineType,
   getDeadlineThresholds,
   listDeadlineTypes,
   updateDeadlineThresholds,

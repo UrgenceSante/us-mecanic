@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import FormDialog from "./FormDialog";
+import FrenchDateField from "./FrenchDateField";
 
 function renderDialog(props: Partial<React.ComponentProps<typeof FormDialog>> = {}) {
   const onSubmit = vi.fn();
@@ -59,6 +60,15 @@ describe("FormDialog", () => {
   it("donne le focus au premier champ", async () => {
     renderDialog();
     await waitFor(() => expect(screen.getByLabelText("Montant")).toHaveFocus());
+  });
+
+  it("donne le focus à une section de champ date quand c'est le premier champ", async () => {
+    render(
+      <FormDialog title="Dates" submitLabel="Ajouter" onSubmit={vi.fn()} onClose={vi.fn()}>
+        <FrenchDateField label="Du" value="2026-05-01" onChange={vi.fn()} layout="form" />
+      </FormDialog>,
+    );
+    await waitFor(() => expect(document.activeElement).toHaveAttribute("role", "spinbutton"));
   });
 
   it("n'affiche que Fermer une fois l'opération terminée", () => {

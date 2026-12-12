@@ -11,7 +11,7 @@ import {
 } from "@mui/material";
 import MenuIcon from "@mui/icons-material/Menu";
 import {
-  adminNavItems,
+  adminMenuItems,
   isNavItemActive,
   mainNavItems,
   type NavItem,
@@ -85,7 +85,7 @@ export default function MobileNav() {
           />
           <NavGroup
             title="Administration"
-            items={adminNavItems}
+            items={adminMenuItems}
             pathname={pathname}
             onNavigate={close}
           />
