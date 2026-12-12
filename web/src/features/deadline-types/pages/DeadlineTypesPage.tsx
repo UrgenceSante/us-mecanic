@@ -186,6 +186,7 @@ export default function DeadlineTypesPage() {
       {toDeactivate && (
         <DeactivateDialog
           definite={"le type d'échéance"}
+          detail="mais restera affiché sur les échéances existantes"
           name={toDeactivate.name}
           submitting={deactivate.isPending}
           onConfirm={() => handleDeactivate(toDeactivate)}

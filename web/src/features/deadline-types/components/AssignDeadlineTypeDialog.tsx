@@ -3,7 +3,7 @@ import { useState } from "react";
 import FormDialog from "../../../shared/components/FormDialog";
 import FrenchDateField from "../../../shared/components/FrenchDateField";
 import useFormErrors from "../../../shared/hooks/useFormErrors";
-import { todayLocalIso } from "../../mileage/types/date";
+import { futureDateError, todayLocalIso } from "../../mileage/types/date";
 import { useVehicleTypes } from "../../vehicle-types/api/vehicleTypeQueries";
 import { deadlineTypeErrorMessage } from "../api/deadlineTypeErrors";
 import { useAssignDeadlineType } from "../api/deadlineTypeQueries";
@@ -21,7 +21,7 @@ export default function AssignDeadlineTypeDialog({ type, onClose }: AssignDeadli
   const assign = useAssignDeadlineType(type.id);
   const [selected, setSelected] = useState<string[]>([]);
   const [lastDoneDate, setLastDoneDate] = useState("");
-  const { errors, validate, clear } = useFormErrors<"vehicleTypeIds">();
+  const { errors, validate, clear, fieldProps } = useFormErrors<"vehicleTypeIds" | "lastDoneDate">();
 
   const toggle = (id: string) => {
     clear("vehicleTypeIds");
@@ -29,7 +29,11 @@ export default function AssignDeadlineTypeDialog({ type, onClose }: AssignDeadli
   };
 
   const handleSubmit = () => {
-    if (!validate({ vehicleTypeIds: selected.length === 0 && "Choisissez au moins un type de véhicule" })) return;
+    const valid = validate({
+      vehicleTypeIds: selected.length === 0 && "Choisissez au moins un type de véhicule",
+      lastDoneDate: futureDateError(lastDoneDate),
+    });
+    if (!valid) return;
     assign.mutate({
       vehicleTypeIds: selected,
       lastDoneDate: lastDoneDate === "" ? null : lastDoneDate,
@@ -78,8 +82,14 @@ export default function AssignDeadlineTypeDialog({ type, onClose }: AssignDeadli
             label="Dernière réalisation"
             maxDate={todayLocalIso()}
             value={lastDoneDate}
-            onChange={setLastDoneDate}
-            helperText="Facultatif : aujourd'hui par défaut. Le km actuel du véhicule est utilisé pour un critère kilométrique."
+            onChange={(value) => {
+              setLastDoneDate(value);
+              clear("lastDoneDate");
+            }}
+            {...fieldProps(
+              "lastDoneDate",
+              "Facultatif : aujourd'hui par défaut. Le km actuel du véhicule est utilisé pour un critère kilométrique.",
+            )}
           />
         </>
       )}

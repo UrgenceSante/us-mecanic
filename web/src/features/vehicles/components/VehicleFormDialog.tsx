@@ -50,16 +50,17 @@ export default function VehicleFormDialog(props: VehicleFormDialogProps) {
   const handleSubmit = () => {
     const valid = validate({
       licensePlate: !isEdit && values.licensePlate.trim() === "" && "Indiquez l'immatriculation",
+      // Propriétaire seul : le message est déjà affiché sous le champ (`feedback`), on ne fait que lui donner le focus.
+      ownerCompanyId: ownerMissing && "Choisissez la société propriétaire",
     });
-    // Propriétaire seul : le message « Choisissez la société propriétaire » est déjà affiché sous le champ.
-    if (valid && !ownerMissing) onSubmit(values);
+    if (valid) onSubmit(values);
   };
 
   return (
     <FormDialog
       open={open}
       title={isEdit ? "Modifier le véhicule" : "Ajouter un véhicule"}
-      submitLabel="Enregistrer"
+      submitLabel={isEdit ? "Enregistrer" : "Créer le véhicule"}
       submitting={submitting}
       onSubmit={handleSubmit}
       onClose={onClose}
@@ -112,6 +113,7 @@ export default function VehicleFormDialog(props: VehicleFormDialogProps) {
           error={feedback.hasError}
           helperText={feedback.helperText}
           autoFocus={ownerOnly}
+          name="ownerCompanyId"
         />
       </Stack>
     </FormDialog>

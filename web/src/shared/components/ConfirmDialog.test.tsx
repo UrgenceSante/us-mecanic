@@ -56,6 +56,13 @@ describe("DeactivateDialog", () => {
     expect(screen.getByText(/Désactiver le garage « Dupont » \? Il ne sera plus proposé à la saisie\./)).toBeInTheDocument();
   });
 
+  it("ajoute la précision sur ce qui reste affiché", () => {
+    render(
+      <DeactivateDialog definite="la catégorie" feminine detail="mais restera affichée sur les dépenses existantes" name="Péage" submitting={false} onConfirm={vi.fn()} onClose={vi.fn()} />,
+    );
+    expect(screen.getByText(/Elle ne sera plus proposée à la saisie, mais restera affichée sur les dépenses existantes\./)).toBeInTheDocument();
+  });
+
   it("accorde le message au féminin", () => {
     render(<DeactivateDialog definite="la société" feminine name="Nord" submitting={false} onConfirm={vi.fn()} onClose={vi.fn()} />);
     expect(screen.getByText(/Elle ne sera plus proposée à la saisie\./)).toBeInTheDocument();

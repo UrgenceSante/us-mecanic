@@ -62,4 +62,25 @@ describe("useFormErrors", () => {
     expect(screen.getByLabelText("km")).toBeInvalid();
     expect(screen.getByLabelText("date")).toBeInvalid();
   });
+
+  it("cherche le champ dans le formulaire soumis, pas dans le reste du document", () => {
+    function Form() {
+      const { validate } = useFormErrors<"km">();
+      return (
+        <form noValidate onSubmit={(e) => (e.preventDefault(), validate({ km: "Indiquez le kilométrage" }))}>
+          <input aria-label="km du dialogue" name="km" />
+          <button>Valider</button>
+        </form>
+      );
+    }
+    render(
+      <>
+        <input aria-label="km de la page" name="km" />
+        <Form />
+      </>,
+    );
+    screen.getByRole("button", { name: "Valider" }).focus();
+    fireEvent.click(screen.getByRole("button", { name: "Valider" }));
+    expect(screen.getByLabelText("km du dialogue")).toHaveFocus();
+  });
 });

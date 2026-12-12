@@ -156,6 +156,7 @@ export default function DocumentCategoriesPage() {
       {toDeactivate && (
         <DeactivateDialog
           definite={"la catégorie"}
+          detail="mais restera affichée sur les documents déjà classés"
           feminine
           name={toDeactivate.name}
           submitting={deactivate.isPending}

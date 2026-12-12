@@ -135,6 +135,7 @@ export default function GaragesPage() {
       {toDeactivate && (
         <DeactivateDialog
           definite={"le garage"}
+          detail="mais restera affiché sur les interventions existantes"
           name={toDeactivate.name}
           submitting={deactivate.isPending}
           onConfirm={() => handleDeactivate(toDeactivate)}

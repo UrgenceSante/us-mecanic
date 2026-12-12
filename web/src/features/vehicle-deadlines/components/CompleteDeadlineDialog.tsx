@@ -6,7 +6,7 @@ import FrenchDateField from "../../../shared/components/FrenchDateField";
 import { parseAmount } from "../../../shared/format/parseAmount";
 import useFormErrors from "../../../shared/hooks/useFormErrors";
 import GarageSelect from "../../garages/components/GarageSelect";
-import { todayLocalIso } from "../../mileage/types/date";
+import { futureDateError, todayLocalIso } from "../../mileage/types/date";
 import type { DeadlineCompletionInput, VehicleDeadline } from "../types/vehicleDeadline";
 
 interface CompleteDeadlineDialogProps {
@@ -56,7 +56,7 @@ export default function CompleteDeadlineDialog({
   const handleSubmit = () => {
     const km = kilometers.trim();
     const valid = validate({
-      date: date === "" && "Indiquez la date de réalisation",
+      date: date === "" ? "Indiquez la date de réalisation" : futureDateError(date),
       kilometers: km === "" ? kmRequired && "Indiquez le kilométrage" : Number(km) < 0 && "Le kilométrage ne peut pas être négatif",
       amount: parsedAmount.error,
       reason: reasonRequired && trimmedReason === "" && "Indiquez le motif",

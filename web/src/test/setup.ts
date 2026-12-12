@@ -1,5 +1,6 @@
 import "@testing-library/jest-dom/vitest";
 import { cleanup } from "@testing-library/react";
+import { createElement, type ReactNode } from "react";
 import { afterEach, vi } from "vitest";
 
 // Sans les globals vitest, Testing Library ne démonte pas les rendus entre deux tests.
@@ -11,7 +12,14 @@ vi.mock("@testing-library/react", async (importOriginal) => {
   const { default: FrenchLocalizationProvider } = await import("../shared/dates/FrenchLocalizationProvider");
   return {
     ...actual,
-    render: (ui: Parameters<typeof actual.render>[0], options?: Parameters<typeof actual.render>[1]) =>
-      actual.render(ui, { wrapper: FrenchLocalizationProvider, ...options }),
+    render: (ui: Parameters<typeof actual.render>[0], options?: Parameters<typeof actual.render>[1]) => {
+      // Un wrapper fourni par le test (ex. QueryClientProvider) s'imbrique dans le provider de dates, il ne le remplace pas.
+      const Custom = options?.wrapper;
+      const wrapper = Custom
+        ? ({ children }: { children?: ReactNode }) =>
+            createElement(FrenchLocalizationProvider, null, createElement(Custom, null, children))
+        : FrenchLocalizationProvider;
+      return actual.render(ui, { ...options, wrapper });
+    },
   };
 });

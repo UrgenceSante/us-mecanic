@@ -142,6 +142,7 @@ export default function ExpenseCategoriesPage() {
       {deactivating && (
         <DeactivateDialog
           definite="la catégorie"
+          detail="mais restera affichée sur les dépenses existantes"
           feminine
           name={deactivating.name}
           submitting={deactivate.isPending}

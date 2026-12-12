@@ -203,9 +203,9 @@ describe("VehicleMaintenanceLog", () => {
     renderLog();
     fireEvent.click(await screen.findByRole("button", { name: /Modifier le montant de l'intervention du/ }));
     const field = screen.getByLabelText(/Montant/);
-
     fireEvent.change(field, { target: { value: "-2" } });
-    expect(screen.getByRole("button", { name: "Enregistrer" })).toBeDisabled();
+    fireEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
+    expect(screen.getByText("Le montant ne peut pas être négatif.")).toBeInTheDocument();
     fireEvent.change(field, { target: { value: "" } });
     fireEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
 

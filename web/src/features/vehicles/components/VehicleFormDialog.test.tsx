@@ -28,7 +28,7 @@ describe("VehicleFormDialog", () => {
 
     fireEvent.change(screen.getByLabelText(/Immatriculation/), { target: { value: "AB-123-CD" } });
     fireEvent.change(screen.getByLabelText("Marque"), { target: { value: "Renault" } });
-    fireEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
+    fireEvent.click(screen.getByRole("button", { name: "Créer le véhicule" }));
 
     expect(onSubmit).toHaveBeenCalledWith({ ...emptyVehicleForm, licensePlate: "AB-123-CD", brand: "Renault" });
   });
@@ -145,6 +145,7 @@ describe("VehicleFormDialog", () => {
     fireEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
     expect(onSubmit).not.toHaveBeenCalled();
     expect(screen.getByText("Choisissez la société propriétaire pour enregistrer")).toBeInTheDocument();
+    expect(screen.getByRole("combobox", { name: /Société propriétaire/ })).toHaveFocus();
     fireEvent.mouseDown(screen.getByRole("combobox", { name: /Société propriétaire/ }));
     expect(screen.queryByRole("option", { name: "À renseigner" })).not.toBeInTheDocument();
   });

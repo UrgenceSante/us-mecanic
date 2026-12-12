@@ -1,9 +1,9 @@
 import { Alert, TextField } from "@mui/material";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import FormDialog from "../../../shared/components/FormDialog";
 import FrenchDateField from "../../../shared/components/FrenchDateField";
-import useFormErrors from "../../../shared/hooks/useFormErrors";
-import { todayLocalIso } from "../types/date";
+import useFormErrors, { focusField } from "../../../shared/hooks/useFormErrors";
+import { futureDateError, todayLocalIso } from "../types/date";
 import type { MileageReading, MileageReadingInput } from "../types/mileageReading";
 
 interface MileageReadingDialogProps {
@@ -39,6 +39,11 @@ export default function MileageReadingDialog({
   const [reason, setReason] = useState(reading?.reason ?? "");
   const { validate, clear, fieldProps } = useFormErrors<Field>();
 
+  // Le motif devient obligatoire après la réponse de l'API : le focus y va pour éviter de le chercher.
+  useEffect(() => {
+    if (reasonRequired) focusField("reason");
+  }, [reasonRequired]);
+
   const trimmedReason = reason.trim();
 
   const invalidateConfirmation = () => {
@@ -49,7 +54,7 @@ export default function MileageReadingDialog({
     const km = kilometers.trim();
     const valid = validate({
       kilometers: km === "" ? "Indiquez le kilométrage" : Number(km) < 0 && "Le kilométrage ne peut pas être négatif",
-      date: date === "" && "Indiquez la date du relevé",
+      date: date === "" ? "Indiquez la date du relevé" : futureDateError(date),
       reason: reasonRequired && trimmedReason === "" && "Indiquez le motif",
     });
     if (!valid) return;

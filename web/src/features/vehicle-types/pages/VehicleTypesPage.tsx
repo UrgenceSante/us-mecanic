@@ -140,6 +140,7 @@ export default function VehicleTypesPage() {
       {toDeactivate && (
         <DeactivateDialog
           definite={"le type"}
+          detail="mais restera affiché sur les véhicules qui l'ont déjà"
           name={toDeactivate.name}
           submitting={deactivate.isPending}
           onConfirm={() => handleDeactivate(toDeactivate)}

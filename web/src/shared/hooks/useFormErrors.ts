@@ -3,9 +3,14 @@ import { useCallback, useState } from "react";
 /** Message d'erreur d'un champ, ou une valeur vide si le champ est valide. */
 export type FieldCheck = string | null | false | undefined;
 
+/** Formulaire qui contient l'élément actif (le bouton « Enregistrer » ou le champ où Entrée a été pressée), sinon le document. */
+function formOfActiveElement(): ParentNode {
+  return document.activeElement?.closest("form") ?? document;
+}
+
 /** Donne le focus au champ de formulaire de ce nom (une liste déroulante reçoit le focus sur son bouton). */
-export function focusField(name: string): void {
-  const el = document.querySelector<HTMLElement>(`[name="${name}"]`);
+export function focusField(name: string, root: ParentNode = document): void {
+  const el = root.querySelector<HTMLElement>(`[name="${name}"]`);
   if (!el) return;
   const target =
     el.getAttribute("aria-hidden") === "true" ? el.parentElement?.querySelector<HTMLElement>("[role=combobox], [role=spinbutton]") : el;
@@ -27,7 +32,7 @@ export default function useFormErrors<F extends string>() {
     }
     setErrors(next);
     const first = Object.keys(next)[0];
-    if (first) focusField(first);
+    if (first) focusField(first, formOfActiveElement());
     return first === undefined;
   }, []);
 

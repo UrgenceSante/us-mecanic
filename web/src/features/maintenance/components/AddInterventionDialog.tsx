@@ -6,7 +6,7 @@ import FrenchDateField from "../../../shared/components/FrenchDateField";
 import { parseAmount } from "../../../shared/format/parseAmount";
 import useFormErrors from "../../../shared/hooks/useFormErrors";
 import GarageSelect from "../../garages/components/GarageSelect";
-import { todayLocalIso } from "../../mileage/types/date";
+import { futureDateError, todayLocalIso } from "../../mileage/types/date";
 import type { VehicleDeadline } from "../../vehicle-deadlines/types/vehicleDeadline";
 import type { InterventionInput } from "../types/intervention";
 import DeadlineChecklist from "./DeadlineChecklist";
@@ -53,7 +53,7 @@ export default function AddInterventionDialog(props: AddInterventionDialogProps)
   const handleSubmit = () => {
     const km = kilometers.trim();
     const valid = validate({
-      date: date === "" && "Indiquez la date de l'intervention",
+      date: date === "" ? "Indiquez la date de l'intervention" : futureDateError(date),
       kilometers:
         km === "" ? kilometersRequired && "Indiquez le kilométrage" : Number(km) < 0 && "Le kilométrage ne peut pas être négatif",
       amount: parsedAmount.error,

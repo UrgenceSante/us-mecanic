@@ -4,7 +4,7 @@ import FormDialog from "../../../shared/components/FormDialog";
 import FrenchDateField from "../../../shared/components/FrenchDateField";
 import useFormErrors from "../../../shared/hooks/useFormErrors";
 import type { DeadlineType } from "../../deadline-types/types/deadlineType";
-import { todayLocalIso } from "../../mileage/types/date";
+import { futureDateError, todayLocalIso } from "../../mileage/types/date";
 import type { VehicleDeadlineInput } from "../types/vehicleDeadline";
 
 interface AddDeadlineDialogProps {
@@ -30,7 +30,7 @@ export default function AddDeadlineDialog({ types, submitting, error, onSubmit, 
   const [lastKm, setLastKm] = useState("");
   const [dueDate, setDueDate] = useState("");
   const [dueKm, setDueKm] = useState("");
-  const { validate, clear, fieldProps } = useFormErrors<"typeId">();
+  const { validate, clear, fieldProps } = useFormErrors<"typeId" | "lastDate">();
 
   // Périodicité vide des deux côtés = échéance ponctuelle.
   const oneOff = months.trim() === "" && km.trim() === "";
@@ -44,7 +44,11 @@ export default function AddDeadlineDialog({ types, submitting, error, onSubmit, 
   };
 
   const handleSubmit = () => {
-    if (!validate({ typeId: typeId === "" && "Choisissez un type d'échéance" })) return;
+    const valid = validate({
+      typeId: typeId === "" && "Choisissez un type d'échéance",
+      lastDate: !oneOff && futureDateError(lastDate),
+    });
+    if (!valid) return;
     onSubmit({
       deadlineTypeId: typeId,
       intervalMonths: toInt(months),
@@ -121,7 +125,11 @@ export default function AddDeadlineDialog({ types, submitting, error, onSubmit, 
             label="Dernière réalisation (date)"
             maxDate={todayLocalIso()}
             value={lastDate}
-            onChange={setLastDate}
+            onChange={(value) => {
+              setLastDate(value);
+              clear("lastDate");
+            }}
+            {...fieldProps("lastDate")}
           />
           <TextField
             label="Dernière réalisation (km)"

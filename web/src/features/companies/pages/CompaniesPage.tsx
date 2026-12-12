@@ -154,6 +154,7 @@ export default function CompaniesPage() {
       {toDeactivate && (
         <DeactivateDialog
           definite={"la société"}
+          detail="mais restera affichée sur les véhicules et locations qui la citent"
           feminine
           name={toDeactivate.name}
           submitting={deactivate.isPending}

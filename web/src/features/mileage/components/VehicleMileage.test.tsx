@@ -8,7 +8,7 @@ import {
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import VehicleMileage from "./VehicleMileage";
 import { todayLocalIso } from "../types/date";
-import { dateInput, frenchDate } from "../../../test/dateField";
+import { dateInput, frenchDate, setDate } from "../../../test/dateField";
 
 const api = vi.hoisted(() => ({
   listMileageReadings: vi.fn(),
@@ -119,6 +119,15 @@ describe("VehicleMileage", () => {
     );
   });
 
+  it("refuse une date future avec un message sous le champ", async () => {
+    renderBlock();
+    fireEvent.change(await openForm(), { target: { value: "12500" } });
+    setDate(/Date du relevé/, "2999-01-01");
+    fireEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
+    expect(screen.getByText("La date ne peut pas être dans le futur")).toBeInTheDocument();
+    expect(api.addMileageReading).not.toHaveBeenCalled();
+  });
+
   it("rend le motif obligatoire quand l'API signale un recul", async () => {
     api.addMileageReading.mockRejectedValueOnce(
       problem("mileage_reading.reason_required"),
@@ -131,6 +140,7 @@ describe("VehicleMileage", () => {
     expect(
       await screen.findByText(/un motif est obligatoire/),
     ).toBeInTheDocument();
+    expect(screen.getByLabelText(/Motif/)).toHaveFocus();
 
     fireEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
     expect(api.addMileageReading).toHaveBeenCalledTimes(1);

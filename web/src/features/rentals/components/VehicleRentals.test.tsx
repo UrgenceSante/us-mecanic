@@ -101,6 +101,31 @@ describe("VehicleRentals", () => {
     expect(await screen.findByRole("button", { name: /Terminer la location/ })).toBeEnabled();
   });
 
+  it("valide l'ajout à l'envoi, avec un message sous chaque champ et le focus sur le premier", async () => {
+    api.listRentals.mockResolvedValue([]);
+    renderWith(<VehicleRentals vehicle={baseVehicle} />);
+    fireEvent.click(await screen.findByRole("button", { name: "Ajouter une location" }));
+    const dialog = await screen.findByRole("dialog");
+    const submit = within(dialog).getByRole("button", { name: "Ajouter" });
+    expect(submit).toBeEnabled();
+    fireEvent.click(submit);
+    expect(within(dialog).getByText("Choisissez une société")).toBeInTheDocument();
+    expect(within(dialog).getByText("Indiquez la date de début")).toBeInTheDocument();
+    expect(within(dialog).getByRole("combobox", { name: /Société locataire/ })).toHaveFocus();
+    expect(api.addRental).not.toHaveBeenCalled();
+  });
+
+  it("refuse de terminer une location sans date de fin", async () => {
+    api.listRentals.mockResolvedValue([ongoing]);
+    renderWith(<VehicleRentals vehicle={baseVehicle} />);
+    fireEvent.click(await screen.findByRole("button", { name: /Terminer la location/ }));
+    const dialog = screen.getByRole("dialog");
+    fireEvent.change(within(dialog).getByLabelText(/Date de fin/, { selector: "input" }), { target: { value: "" } });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Terminer" }));
+    expect(within(dialog).getByText("Indiquez la date de fin")).toBeInTheDocument();
+    expect(api.endRental).not.toHaveBeenCalled();
+  });
+
   it("termine une location avec la date du jour par défaut", async () => {
     api.listRentals.mockResolvedValue([ongoing]);
     api.endRental.mockResolvedValue(ongoing);
