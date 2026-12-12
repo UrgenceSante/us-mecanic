@@ -1,5 +1,6 @@
 import { Link as MuiLink, Table, TableBody, TableCell, TableHead, TableRow } from "@mui/material";
 import { Link } from "react-router";
+import { dashboardOrigin } from "../types/problemOrigin";
 import { formatDateOnly } from "../../vehicles/components/vehicleForm";
 import { problemStatusLabels } from "../types/labels";
 import type { FleetProblem } from "../types/problem";
@@ -36,7 +37,7 @@ export default function FleetProblemTable({ problems }: { problems: FleetProblem
             </TableCell>
             <TableCell>{formatDateOnly(problem.date)}</TableCell>
             <TableCell>
-              <MuiLink component={Link} to={`/problems/${problem.id}`}>
+              <MuiLink component={Link} to={`/problems/${problem.id}`} state={{ origin: dashboardOrigin }}>
                 {problem.description}
               </MuiLink>
             </TableCell>

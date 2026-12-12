@@ -1,20 +1,12 @@
 import AddIcon from "@mui/icons-material/Add";
-import BlockIcon from "@mui/icons-material/Block";
-import EditIcon from "@mui/icons-material/Edit";
-import { Alert, Box, Button, CircularProgress, IconButton, Paper, Stack, Table, TableBody, TableCell, TableHead, TableRow, Tooltip } from "@mui/material";
+import { Alert, Box, Button, CircularProgress, Stack } from "@mui/material";
 import { useState, type ReactNode } from "react";
+import type { AdminItem } from "./AdminItemsTable";
 import useNotifSnack from "../../hooks/useNotifSnack";
-import ActiveStatusChip from "./ActiveStatusChip";
+import AdminItemsTable from "./AdminItemsTable";
 import DeactivateDialog from "./DeactivateDialog";
 import PageTitle from "./PageTitle";
-import ReactivateButton from "./ReactivateButton";
 import ReactivateDialog from "./ReactivateDialog";
-
-export interface AdminItem {
-  id: string;
-  name: string;
-  isActive: boolean;
-}
 
 /** Ce que la page attend d'une mutation TanStack Query (compatible avec `useMutation`). */
 export interface AdminMutation<V> {
@@ -68,6 +60,12 @@ interface AdminListPageProps<T extends AdminItem> {
 /** `null` : création ; une valeur : renommage ; `undefined` : dialogue fermé. */
 type Editing<T> = T | null | undefined;
 
+/** Message de succès d'une (dés)activation, accordé au genre du référentiel. */
+function statusMessage(labels: AdminListLabels, name: string, verb: string): string {
+  const subject = labels.subject ? `${labels.subject} ` : "";
+  return `${subject}« ${name} » ${verb}${labels.feminine ? "e" : ""}`;
+}
+
 /** Écran d'administration d'un référentiel : liste, ajout, renommage, désactivation et réactivation. */
 export default function AdminListPage<T extends AdminItem>(props: AdminListPageProps<T>) {
   const { title, info, items, errorMessage, labels, create, rename, deactivate, reactivate, renderNameDialog } = props;
@@ -76,8 +74,6 @@ export default function AdminListPage<T extends AdminItem>(props: AdminListPageP
   const [toDeactivate, setToDeactivate] = useState<T | undefined>(undefined);
   const [toReactivate, setToReactivate] = useState<T | undefined>(undefined);
   const mutation = editing ? rename : create;
-  const ending = labels.feminine ? "e" : "";
-  const statusMessage = (item: T, verb: string) => `${labels.subject ? `${labels.subject} ` : ""}« ${item.name} » ${verb}${ending}`;
 
   const closeDialog = () => {
     setEditing(undefined);
@@ -106,14 +102,14 @@ export default function AdminListPage<T extends AdminItem>(props: AdminListPageP
   const handleDeactivate = (item: T) =>
     deactivate.mutate(item.id, {
       onSuccess: () => {
-        notifySuccess(statusMessage(item, "désactivé"));
+        notifySuccess(statusMessage(labels, item.name, "désactivé"));
         closeDeactivate();
       },
     });
   const handleReactivate = (item: T) =>
     reactivate.mutate(item.id, {
       onSuccess: () => {
-        notifySuccess(statusMessage(item, "réactivé"));
+        notifySuccess(statusMessage(labels, item.name, "réactivé"));
         closeReactivate();
       },
     });
@@ -131,48 +127,14 @@ export default function AdminListPage<T extends AdminItem>(props: AdminListPageP
       {items.isPending && <CircularProgress aria-label="Chargement" sx={{ alignSelf: "center" }} />}
       {items.isError && <Alert severity="error">{errorMessage(items.error)}</Alert>}
       {items.data && (
-        <Paper>
-          <Table>
-            <TableHead>
-              <TableRow>
-                <TableCell>Nom</TableCell>
-                <TableCell>Statut</TableCell>
-                <TableCell align="right">Actions</TableCell>
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              {items.data.map((item) => (
-                <TableRow key={item.id}>
-                  <TableCell>{item.name}</TableCell>
-                  <TableCell>
-                    <ActiveStatusChip isActive={item.isActive} feminine={labels.feminine} />
-                  </TableCell>
-                  <TableCell align="right">
-                    <Tooltip title="Renommer">
-                      <IconButton aria-label={`Renommer ${item.name}`} onClick={() => setEditing(item)}>
-                        <EditIcon />
-                      </IconButton>
-                    </Tooltip>
-                    {item.isActive ? (
-                      <Tooltip title="Désactiver">
-                        <IconButton aria-label={`Désactiver ${item.name}`} onClick={() => setToDeactivate(item)}>
-                          <BlockIcon />
-                        </IconButton>
-                      </Tooltip>
-                    ) : (
-                      <ReactivateButton name={item.name} onClick={() => setToReactivate(item)} />
-                    )}
-                  </TableCell>
-                </TableRow>
-              ))}
-              {items.data.length === 0 && (
-                <TableRow>
-                  <TableCell colSpan={3}>{labels.empty}</TableCell>
-                </TableRow>
-              )}
-            </TableBody>
-          </Table>
-        </Paper>
+        <AdminItemsTable
+          items={items.data}
+          feminine={labels.feminine}
+          empty={labels.empty}
+          onRename={setEditing}
+          onDeactivate={setToDeactivate}
+          onReactivate={setToReactivate}
+        />
       )}
 
       {editing !== undefined &&

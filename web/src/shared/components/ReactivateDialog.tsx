@@ -27,7 +27,7 @@ export default function ReactivateDialog({ definite, name, feminine = false, sub
       onConfirm={onConfirm}
       onClose={onClose}
     >
-      Réactiver {definite} « {name} » ? {feminine ? "Elle sera de nouveau proposée" : "Il sera de nouveau proposé"} à la saisie.
+      Réactiver {definite}&nbsp;«&nbsp;{name}&nbsp;»&nbsp;? {feminine ? "Elle sera de nouveau proposée" : "Il sera de nouveau proposé"} à la saisie.
     </ConfirmDialog>
   );
 }

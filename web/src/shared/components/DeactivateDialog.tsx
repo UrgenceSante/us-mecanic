@@ -28,7 +28,7 @@ export default function DeactivateDialog({ definite, name, feminine = false, det
       onConfirm={onConfirm}
       onClose={onClose}
     >
-      Désactiver {definite} « {name} » ? {feminine ? "Elle ne sera plus proposée" : "Il ne sera plus proposé"} à la
+      Désactiver {definite}&nbsp;«&nbsp;{name}&nbsp;»&nbsp;? {feminine ? "Elle ne sera plus proposée" : "Il ne sera plus proposé"} à la
       saisie{detail ? `, ${detail}` : ""}.
     </ConfirmDialog>
   );
