@@ -19,6 +19,8 @@ import EditIcon from "@mui/icons-material/Edit";
 import PlaylistAddIcon from "@mui/icons-material/PlaylistAdd";
 import { useState } from "react";
 import DeactivateDialog from "../../../shared/components/DeactivateDialog";
+import ReactivateButton from "../../../shared/components/ReactivateButton";
+import ReactivateDeadlineTypeDialog from "../components/ReactivateDeadlineTypeDialog";
 import useBelow from "../../../shared/hooks/useBelow";
 import ErrorHandler from "../../../components/Utils/Error/ErrorHandler";
 import useNotifSnack from "../../../hooks/useNotifSnack";
@@ -44,6 +46,7 @@ export default function DeadlineTypesPage() {
   const compact = useBelow("sm");
   const [editing, setEditing] = useState<Editing>(undefined);
   const [toDeactivate, setToDeactivate] = useState<DeadlineType | undefined>(undefined);
+  const [toReactivate, setToReactivate] = useState<DeadlineType | undefined>(undefined);
 
   const types = useDeadlineTypes(true);
   const create = useCreateDeadlineType();
@@ -107,6 +110,7 @@ export default function DeadlineTypesPage() {
             onEdit={setEditing}
             onAssign={setAssigning}
             onDeactivate={setToDeactivate}
+            onReactivate={setToReactivate}
           />
         </Paper>
       ) : (
@@ -157,6 +161,7 @@ export default function DeadlineTypesPage() {
                         </IconButton>
                       </Tooltip>
                     )}
+                    {!type.isActive && <ReactivateButton name={type.name} onClick={() => setToReactivate(type)} />}
                   </TableCell>
                 </TableRow>
               ))}
@@ -193,6 +198,7 @@ export default function DeadlineTypesPage() {
           onClose={() => setToDeactivate(undefined)}
         />
       )}
+      {toReactivate && <ReactivateDeadlineTypeDialog type={toReactivate} onClose={() => setToReactivate(undefined)} />}
     </Stack>
   );
 }

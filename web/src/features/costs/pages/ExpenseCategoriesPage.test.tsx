@@ -8,6 +8,7 @@ const api = vi.hoisted(() => ({
   createExpenseCategory: vi.fn(),
   renameExpenseCategory: vi.fn(),
   deactivateExpenseCategory: vi.fn(),
+  reactivateExpenseCategory: vi.fn(),
 }));
 vi.mock("../api/expenseCategoriesApi", () => api);
 vi.mock("../../../hooks/useNotifSnack", () => ({
@@ -15,7 +16,9 @@ vi.mock("../../../hooks/useNotifSnack", () => ({
 }));
 
 function renderPage() {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
   render(
     <QueryClientProvider client={client}>
       <ExpenseCategoriesPage />
@@ -24,7 +27,10 @@ function renderPage() {
 }
 
 function apiError(status: number, code: string) {
-  return { isAxiosError: true, response: { status, data: { title: "Erreur", code } } };
+  return {
+    isAxiosError: true,
+    response: { status, data: { title: "Erreur", code } },
+  };
 }
 
 describe("ExpenseCategoriesPage", () => {
@@ -48,12 +54,18 @@ describe("ExpenseCategoriesPage", () => {
   });
 
   it("crée une catégorie", async () => {
-    api.createExpenseCategory.mockResolvedValue({ id: "c3", name: "Péage", isActive: true });
+    api.createExpenseCategory.mockResolvedValue({
+      id: "c3",
+      name: "Péage",
+      isActive: true,
+    });
     renderPage();
     await screen.findByText("Carburant");
 
     fireEvent.click(screen.getByRole("button", { name: "Ajouter" }));
-    fireEvent.change(screen.getByLabelText(/Nom/), { target: { value: " Péage " } });
+    fireEvent.change(screen.getByLabelText(/Nom/), {
+      target: { value: " Péage " },
+    });
     fireEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
 
     await waitFor(() => expect(api.createExpenseCategory).toHaveBeenCalledWith("Péage"));
@@ -76,7 +88,9 @@ describe("ExpenseCategoriesPage", () => {
     await screen.findByText("Carburant");
 
     fireEvent.click(screen.getByRole("button", { name: "Renommer Carburant" }));
-    fireEvent.change(screen.getByLabelText(/Nom/), { target: { value: "Péage" } });
+    fireEvent.change(screen.getByLabelText(/Nom/), {
+      target: { value: "Péage" },
+    });
     fireEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
 
     expect(await screen.findByText("Une catégorie portant ce nom existe déjà.")).toBeInTheDocument();
@@ -84,7 +98,11 @@ describe("ExpenseCategoriesPage", () => {
   });
 
   it("désactive une catégorie après confirmation", async () => {
-    api.deactivateExpenseCategory.mockResolvedValue({ id: "c1", name: "Carburant", isActive: false });
+    api.deactivateExpenseCategory.mockResolvedValue({
+      id: "c1",
+      name: "Carburant",
+      isActive: false,
+    });
     renderPage();
     await screen.findByText("Carburant");
 
@@ -93,5 +111,21 @@ describe("ExpenseCategoriesPage", () => {
     fireEvent.click(screen.getByRole("button", { name: "Désactiver" }));
 
     await waitFor(() => expect(api.deactivateExpenseCategory).toHaveBeenCalledWith("c1"));
+  });
+
+  it("réactive une valeur désactivée après confirmation", async () => {
+    api.reactivateExpenseCategory.mockResolvedValue({
+      id: "c2",
+      name: "Ancienne",
+      isActive: true,
+    });
+    renderPage();
+    await screen.findByText("Ancienne");
+
+    fireEvent.click(screen.getByRole("button", { name: "Réactiver Ancienne" }));
+    expect(api.reactivateExpenseCategory).not.toHaveBeenCalled();
+    fireEvent.click(await screen.findByRole("button", { name: "Réactiver" }));
+
+    await waitFor(() => expect(api.reactivateExpenseCategory).toHaveBeenCalledWith("c2"));
   });
 });

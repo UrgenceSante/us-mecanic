@@ -8,6 +8,7 @@ const api = vi.hoisted(() => ({
   createProblemReference: vi.fn(),
   renameProblemReference: vi.fn(),
   deactivateProblemReference: vi.fn(),
+  reactivateProblemReference: vi.fn(),
 }));
 vi.mock("../api/problemReferencesApi", () => api);
 vi.mock("../../../hooks/useNotifSnack", () => ({
@@ -15,7 +16,9 @@ vi.mock("../../../hooks/useNotifSnack", () => ({
 }));
 
 function renderPage() {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
   render(
     <QueryClientProvider client={client}>
       <ProblemReferencesPage />
@@ -53,12 +56,18 @@ describe("ProblemReferencesPage", () => {
   });
 
   it("crée une valeur", async () => {
-    api.createProblemReference.mockResolvedValue({ id: "n2", name: "Casse", isActive: true });
+    api.createProblemReference.mockResolvedValue({
+      id: "n2",
+      name: "Casse",
+      isActive: true,
+    });
     renderPage();
     await screen.findByText("Panne");
 
     fireEvent.click(screen.getByRole("button", { name: "Ajouter" }));
-    fireEvent.change(screen.getByLabelText(/Nom/), { target: { value: " Casse " } });
+    fireEvent.change(screen.getByLabelText(/Nom/), {
+      target: { value: " Casse " },
+    });
     fireEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
 
     await waitFor(() => expect(api.createProblemReference).toHaveBeenCalledWith("api/problem-natures", "Casse"));
@@ -67,13 +76,18 @@ describe("ProblemReferencesPage", () => {
   it("renomme et affiche l'erreur métier traduite", async () => {
     api.renameProblemReference.mockRejectedValue({
       isAxiosError: true,
-      response: { status: 409, data: { title: "Conflict", code: "problem_nature.name_already_exists" } },
+      response: {
+        status: 409,
+        data: { title: "Conflict", code: "problem_nature.name_already_exists" },
+      },
     });
     renderPage();
     await screen.findByText("Panne");
 
     fireEvent.click(screen.getByRole("button", { name: "Renommer Panne" }));
-    fireEvent.change(screen.getByLabelText(/Nom/), { target: { value: "Casse" } });
+    fireEvent.change(screen.getByLabelText(/Nom/), {
+      target: { value: "Casse" },
+    });
     fireEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
 
     expect(await screen.findByText("Une nature portant ce nom existe déjà.")).toBeInTheDocument();
@@ -81,7 +95,11 @@ describe("ProblemReferencesPage", () => {
   });
 
   it("désactive une valeur", async () => {
-    api.deactivateProblemReference.mockResolvedValue({ id: "n1", name: "Panne", isActive: false });
+    api.deactivateProblemReference.mockResolvedValue({
+      id: "n1",
+      name: "Panne",
+      isActive: false,
+    });
     renderPage();
     await screen.findByText("Panne");
 
@@ -90,5 +108,22 @@ describe("ProblemReferencesPage", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Désactiver" }));
 
     await waitFor(() => expect(api.deactivateProblemReference).toHaveBeenCalledWith("api/problem-natures", "n1"));
+  });
+
+  it("réactive une valeur désactivée après confirmation", async () => {
+    api.listProblemReferences.mockResolvedValue([{ id: "n2", name: "Ancienne", isActive: false }]);
+    api.reactivateProblemReference.mockResolvedValue({
+      id: "n2",
+      name: "Ancienne",
+      isActive: true,
+    });
+    renderPage();
+    await screen.findByText("Ancienne");
+
+    fireEvent.click(screen.getByRole("button", { name: "Réactiver Ancienne" }));
+    expect(api.reactivateProblemReference).not.toHaveBeenCalled();
+    fireEvent.click(await screen.findByRole("button", { name: "Réactiver" }));
+
+    await waitFor(() => expect(api.reactivateProblemReference).toHaveBeenCalledWith("api/problem-natures", "n2"));
   });
 });

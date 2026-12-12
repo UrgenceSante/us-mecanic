@@ -1,11 +1,5 @@
 import { apiClient } from "../../../api/client";
-import type {
-  AssignDeadlineTypeInput,
-  AssignDeadlineTypeResult,
-  DeadlineThresholds,
-  DeadlineType,
-  DeadlineTypeInput,
-} from "../types/deadlineType";
+import type { AssignDeadlineTypeInput, AssignDeadlineTypeResult, DeadlineThresholds, DeadlineType, DeadlineTypeInput } from "../types/deadlineType";
 
 const TYPES = "api/deadline-types";
 const THRESHOLDS = "api/deadline-thresholds";
@@ -32,10 +26,12 @@ export async function deactivateDeadlineType(id: string): Promise<DeadlineType> 
   return data;
 }
 
-export async function assignDeadlineType(
-  id: string,
-  input: AssignDeadlineTypeInput,
-): Promise<AssignDeadlineTypeResult> {
+export async function reactivateDeadlineType(id: string): Promise<DeadlineType> {
+  const { data } = await apiClient.post<DeadlineType>(`${TYPES}/${id}/reactivate`);
+  return data;
+}
+
+export async function assignDeadlineType(id: string, input: AssignDeadlineTypeInput): Promise<AssignDeadlineTypeResult> {
   const { data } = await apiClient.post<AssignDeadlineTypeResult>(`${TYPES}/${id}/assign`, input);
   return data;
 }

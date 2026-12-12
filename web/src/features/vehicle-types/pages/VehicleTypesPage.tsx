@@ -1,31 +1,16 @@
 import PageTitle from "../../../shared/components/PageTitle";
 import ActiveStatusChip from "../../../shared/components/ActiveStatusChip";
-import {
-  Alert,
-  Button,
-  IconButton,
-  Paper,
-  Stack,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableRow,
-  Tooltip,
-} from "@mui/material";
+import { Alert, Button, IconButton, Paper, Stack, Table, TableBody, TableCell, TableHead, TableRow, Tooltip } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
 import BlockIcon from "@mui/icons-material/Block";
 import EditIcon from "@mui/icons-material/Edit";
 import { useState } from "react";
 import DeactivateDialog from "../../../shared/components/DeactivateDialog";
+import ReactivateButton from "../../../shared/components/ReactivateButton";
+import ReactivateDialog from "../../../shared/components/ReactivateDialog";
 import ErrorHandler from "../../../components/Utils/Error/ErrorHandler";
 import useNotifSnack from "../../../hooks/useNotifSnack";
-import {
-  useCreateVehicleType,
-  useDeactivateVehicleType,
-  useRenameVehicleType,
-  useVehicleTypes,
-} from "../api/vehicleTypeQueries";
+import { useCreateVehicleType, useDeactivateVehicleType, useReactivateVehicleType, useRenameVehicleType, useVehicleTypes } from "../api/vehicleTypeQueries";
 import { vehicleTypeErrorMessage } from "../api/vehicleTypeErrors";
 import VehicleTypeNameDialog from "../components/VehicleTypeNameDialog";
 import type { VehicleType } from "../types/vehicleType";
@@ -37,11 +22,13 @@ export default function VehicleTypesPage() {
   const { notifySuccess, notifyError } = useNotifSnack();
   const [editing, setEditing] = useState<Editing>(undefined);
   const [toDeactivate, setToDeactivate] = useState<VehicleType | undefined>(undefined);
+  const [toReactivate, setToReactivate] = useState<VehicleType | undefined>(undefined);
 
   const types = useVehicleTypes(true);
   const create = useCreateVehicleType();
   const rename = useRenameVehicleType();
   const deactivate = useDeactivateVehicleType();
+  const reactivate = useReactivateVehicleType();
 
   const mutation = editing ? rename : create;
 
@@ -67,6 +54,13 @@ export default function VehicleTypesPage() {
       onSettled: () => setToDeactivate(undefined),
     });
 
+  const handleReactivate = (type: VehicleType) =>
+    reactivate.mutate(type.id, {
+      onSuccess: () => notifySuccess(`Type « ${type.name} » réactivé`),
+      onError: (error) => notifyError(vehicleTypeErrorMessage(error)),
+      onSettled: () => setToReactivate(undefined),
+    });
+
   return (
     <Stack gap={2} marginY={2}>
       <Stack direction="row" alignItems="center" gap={1}>
@@ -75,9 +69,7 @@ export default function VehicleTypesPage() {
           Ajouter
         </Button>
       </Stack>
-      <Alert severity="info">
-        Un type désactivé n'est plus proposé pour de nouveaux véhicules mais reste affiché sur ceux qui l'ont déjà.
-      </Alert>
+      <Alert severity="info">Un type désactivé n'est plus proposé pour de nouveaux véhicules mais reste affiché sur ceux qui l'ont déjà.</Alert>
 
       {types.isError ? (
         <ErrorHandler error={types.error} />
@@ -106,15 +98,12 @@ export default function VehicleTypesPage() {
                     </Tooltip>
                     {type.isActive && (
                       <Tooltip title="Désactiver">
-                        <IconButton
-                          aria-label={`Désactiver ${type.name}`}
-                          disabled={deactivate.isPending}
-                          onClick={() => setToDeactivate(type)}
-                        >
+                        <IconButton aria-label={`Désactiver ${type.name}`} disabled={deactivate.isPending} onClick={() => setToDeactivate(type)}>
                           <BlockIcon />
                         </IconButton>
                       </Tooltip>
                     )}
+                    {!type.isActive && <ReactivateButton name={type.name} disabled={reactivate.isPending} onClick={() => setToReactivate(type)} />}
                   </TableCell>
                 </TableRow>
               ))}
@@ -145,6 +134,15 @@ export default function VehicleTypesPage() {
           submitting={deactivate.isPending}
           onConfirm={() => handleDeactivate(toDeactivate)}
           onClose={() => setToDeactivate(undefined)}
+        />
+      )}
+      {toReactivate && (
+        <ReactivateDialog
+          definite="le type"
+          name={toReactivate.name}
+          submitting={reactivate.isPending}
+          onConfirm={() => handleReactivate(toReactivate)}
+          onClose={() => setToReactivate(undefined)}
         />
       )}
     </Stack>

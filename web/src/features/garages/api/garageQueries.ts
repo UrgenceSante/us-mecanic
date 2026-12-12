@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { createGarage, deactivateGarage, listGarages, renameGarage } from "./garagesApi";
+import { createGarage, deactivateGarage, listGarages, reactivateGarage, renameGarage } from "./garagesApi";
 
 export const garageKeys = {
   all: ["garages"] as const,
@@ -20,7 +20,10 @@ function useInvalidateGarages() {
 
 export function useCreateGarage() {
   const onSuccess = useInvalidateGarages();
-  return useMutation({ mutationFn: (name: string) => createGarage(name), onSuccess });
+  return useMutation({
+    mutationFn: (name: string) => createGarage(name),
+    onSuccess,
+  });
 }
 
 export function useRenameGarage() {
@@ -33,5 +36,16 @@ export function useRenameGarage() {
 
 export function useDeactivateGarage() {
   const onSuccess = useInvalidateGarages();
-  return useMutation({ mutationFn: (id: string) => deactivateGarage(id), onSuccess });
+  return useMutation({
+    mutationFn: (id: string) => deactivateGarage(id),
+    onSuccess,
+  });
+}
+
+export function useReactivateGarage() {
+  const onSuccess = useInvalidateGarages();
+  return useMutation({
+    mutationFn: (id: string) => reactivateGarage(id),
+    onSuccess,
+  });
 }

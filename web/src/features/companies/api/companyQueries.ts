@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { createCompany, deactivateCompany, listCompanies, renameCompany } from "./companiesApi";
+import { createCompany, deactivateCompany, listCompanies, reactivateCompany, renameCompany } from "./companiesApi";
 
 export const companyKeys = {
   all: ["companies"] as const,
@@ -20,7 +20,10 @@ function useInvalidateCompanies() {
 
 export function useCreateCompany() {
   const onSuccess = useInvalidateCompanies();
-  return useMutation({ mutationFn: (name: string) => createCompany(name), onSuccess });
+  return useMutation({
+    mutationFn: (name: string) => createCompany(name),
+    onSuccess,
+  });
 }
 
 export function useRenameCompany() {
@@ -33,5 +36,16 @@ export function useRenameCompany() {
 
 export function useDeactivateCompany() {
   const onSuccess = useInvalidateCompanies();
-  return useMutation({ mutationFn: (id: string) => deactivateCompany(id), onSuccess });
+  return useMutation({
+    mutationFn: (id: string) => deactivateCompany(id),
+    onSuccess,
+  });
+}
+
+export function useReactivateCompany() {
+  const onSuccess = useInvalidateCompanies();
+  return useMutation({
+    mutationFn: (id: string) => reactivateCompany(id),
+    onSuccess,
+  });
 }

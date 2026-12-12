@@ -18,9 +18,11 @@ import BlockIcon from "@mui/icons-material/Block";
 import EditIcon from "@mui/icons-material/Edit";
 import { useState } from "react";
 import DeactivateDialog from "../../../shared/components/DeactivateDialog";
+import ReactivateButton from "../../../shared/components/ReactivateButton";
+import ReactivateDialog from "../../../shared/components/ReactivateDialog";
 import ErrorHandler from "../../../components/Utils/Error/ErrorHandler";
 import useNotifSnack from "../../../hooks/useNotifSnack";
-import { useCreateGarage, useDeactivateGarage, useGarages, useRenameGarage } from "../api/garageQueries";
+import { useCreateGarage, useDeactivateGarage, useGarages, useReactivateGarage, useRenameGarage } from "../api/garageQueries";
 import { garageErrorMessage } from "../api/garageErrors";
 import GarageNameDialog from "../components/GarageNameDialog";
 import type { Garage } from "../types/garage";
@@ -32,11 +34,13 @@ export default function GaragesPage() {
   const { notifySuccess, notifyError } = useNotifSnack();
   const [editing, setEditing] = useState<Editing>(undefined);
   const [toDeactivate, setToDeactivate] = useState<Garage | undefined>(undefined);
+  const [toReactivate, setToReactivate] = useState<Garage | undefined>(undefined);
 
   const garages = useGarages(true);
   const create = useCreateGarage();
   const rename = useRenameGarage();
   const deactivate = useDeactivateGarage();
+  const reactivate = useReactivateGarage();
 
   const mutation = editing ? rename : create;
 
@@ -60,6 +64,13 @@ export default function GaragesPage() {
       onSuccess: () => notifySuccess(`Garage « ${garage.name} » désactivé`),
       onError: (error) => notifyError(garageErrorMessage(error)),
       onSettled: () => setToDeactivate(undefined),
+    });
+
+  const handleReactivate = (garage: Garage) =>
+    reactivate.mutate(garage.id, {
+      onSuccess: () => notifySuccess(`Garage « ${garage.name} » réactivé`),
+      onError: (error) => notifyError(garageErrorMessage(error)),
+      onSettled: () => setToReactivate(undefined),
     });
 
   return (
@@ -110,6 +121,7 @@ export default function GaragesPage() {
                         </IconButton>
                       </Tooltip>
                     )}
+                    {!garage.isActive && <ReactivateButton name={garage.name} disabled={reactivate.isPending} onClick={() => setToReactivate(garage)} />}
                   </TableCell>
                 </TableRow>
               ))}
@@ -140,6 +152,15 @@ export default function GaragesPage() {
           submitting={deactivate.isPending}
           onConfirm={() => handleDeactivate(toDeactivate)}
           onClose={() => setToDeactivate(undefined)}
+        />
+      )}
+      {toReactivate && (
+        <ReactivateDialog
+          definite="le garage"
+          name={toReactivate.name}
+          submitting={reactivate.isPending}
+          onConfirm={() => handleReactivate(toReactivate)}
+          onClose={() => setToReactivate(undefined)}
         />
       )}
     </Stack>

@@ -2,6 +2,7 @@ import BlockIcon from "@mui/icons-material/Block";
 import EditIcon from "@mui/icons-material/Edit";
 import { IconButton, Stack, Typography } from "@mui/material";
 import ActiveStatusChip from "../../../shared/components/ActiveStatusChip";
+import ReactivateButton from "../../../shared/components/ReactivateButton";
 import ListCard from "../../../shared/components/ListCard";
 import type { DocumentCategory } from "../types/documentCategory";
 
@@ -10,12 +11,14 @@ interface Props {
   deactivating: boolean;
   onRename: (category: DocumentCategory) => void;
   onDeactivate: (category: DocumentCategory) => void;
+  reactivating: boolean;
+  onReactivate: (category: DocumentCategory) => void;
 }
 
 const touchTarget = { width: 44, height: 44 };
 
 /** Rendu mobile : une catégorie par carte. */
-export default function DocumentCategoryCards({ categories, deactivating, onRename, onDeactivate }: Props) {
+export default function DocumentCategoryCards({ categories, deactivating, onRename, onDeactivate, reactivating, onReactivate }: Props) {
   return (
     <Stack gap={1} role="list" aria-label="Catégories de document" padding={1}>
       {categories.map((category) => (
@@ -39,6 +42,7 @@ export default function DocumentCategoryCards({ categories, deactivating, onRena
                   <BlockIcon />
                 </IconButton>
               )}
+              {!category.isActive && <ReactivateButton touch name={category.name} disabled={reactivating} onClick={() => onReactivate(category)} />}
             </Stack>
           </Stack>
         </ListCard>

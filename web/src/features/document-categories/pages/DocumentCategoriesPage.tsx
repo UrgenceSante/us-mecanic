@@ -1,22 +1,11 @@
-import {
-  Alert,
-  CircularProgress,
-  Button,
-  IconButton,
-  Paper,
-  Stack,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableRow,
-  Tooltip,
-} from "@mui/material";
+import { Alert, CircularProgress, Button, IconButton, Paper, Stack, Table, TableBody, TableCell, TableHead, TableRow, Tooltip } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
 import BlockIcon from "@mui/icons-material/Block";
 import EditIcon from "@mui/icons-material/Edit";
 import { useState } from "react";
 import DeactivateDialog from "../../../shared/components/DeactivateDialog";
+import ReactivateButton from "../../../shared/components/ReactivateButton";
+import ReactivateDialog from "../../../shared/components/ReactivateDialog";
 import ErrorHandler from "../../../components/Utils/Error/ErrorHandler";
 import ActiveStatusChip from "../../../shared/components/ActiveStatusChip";
 import PageTitle from "../../../shared/components/PageTitle";
@@ -25,6 +14,7 @@ import useNotifSnack from "../../../hooks/useNotifSnack";
 import {
   useCreateDocumentCategory,
   useDeactivateDocumentCategory,
+  useReactivateDocumentCategory,
   useDocumentCategories,
   useRenameDocumentCategory,
 } from "../api/documentCategoryQueries";
@@ -41,11 +31,13 @@ export default function DocumentCategoriesPage() {
   const compact = useBelow("sm");
   const [editing, setEditing] = useState<Editing>(undefined);
   const [toDeactivate, setToDeactivate] = useState<DocumentCategory | undefined>(undefined);
+  const [toReactivate, setToReactivate] = useState<DocumentCategory | undefined>(undefined);
 
   const categories = useDocumentCategories(true);
   const create = useCreateDocumentCategory();
   const rename = useRenameDocumentCategory();
   const deactivate = useDeactivateDocumentCategory();
+  const reactivate = useReactivateDocumentCategory();
 
   const mutation = editing ? rename : create;
 
@@ -71,6 +63,13 @@ export default function DocumentCategoriesPage() {
       onSettled: () => setToDeactivate(undefined),
     });
 
+  const handleReactivate = (category: DocumentCategory) =>
+    reactivate.mutate(category.id, {
+      onSuccess: () => notifySuccess(`Catégorie « ${category.name} » réactivée`),
+      onError: (error) => notifyError(documentCategoryErrorMessage(error)),
+      onSettled: () => setToReactivate(undefined),
+    });
+
   return (
     <Stack gap={2} marginY={2}>
       <Stack direction="row" alignItems="center" gap={1}>
@@ -79,9 +78,7 @@ export default function DocumentCategoriesPage() {
           Ajouter
         </Button>
       </Stack>
-      <Alert severity="info">
-        Une catégorie désactivée n'est plus proposée à l'ajout d'un document, mais reste affichée sur les documents déjà classés.
-      </Alert>
+      <Alert severity="info">Une catégorie désactivée n'est plus proposée à l'ajout d'un document, mais reste affichée sur les documents déjà classés.</Alert>
 
       {categories.isError ? (
         <ErrorHandler error={categories.error} />
@@ -94,6 +91,8 @@ export default function DocumentCategoriesPage() {
             deactivating={deactivate.isPending}
             onRename={setEditing}
             onDeactivate={setToDeactivate}
+            reactivating={reactivate.isPending}
+            onReactivate={setToReactivate}
           />
         </Paper>
       ) : (
@@ -121,15 +120,12 @@ export default function DocumentCategoriesPage() {
                     </Tooltip>
                     {category.isActive && (
                       <Tooltip title="Désactiver">
-                        <IconButton
-                          aria-label={`Désactiver ${category.name}`}
-                          disabled={deactivate.isPending}
-                          onClick={() => setToDeactivate(category)}
-                        >
+                        <IconButton aria-label={`Désactiver ${category.name}`} disabled={deactivate.isPending} onClick={() => setToDeactivate(category)}>
                           <BlockIcon />
                         </IconButton>
                       </Tooltip>
                     )}
+                    {!category.isActive && <ReactivateButton name={category.name} disabled={reactivate.isPending} onClick={() => setToReactivate(category)} />}
                   </TableCell>
                 </TableRow>
               ))}
@@ -162,6 +158,16 @@ export default function DocumentCategoriesPage() {
           submitting={deactivate.isPending}
           onConfirm={() => handleDeactivate(toDeactivate)}
           onClose={() => setToDeactivate(undefined)}
+        />
+      )}
+      {toReactivate && (
+        <ReactivateDialog
+          definite="la catégorie"
+          feminine
+          name={toReactivate.name}
+          submitting={reactivate.isPending}
+          onConfirm={() => handleReactivate(toReactivate)}
+          onClose={() => setToReactivate(undefined)}
         />
       )}
     </Stack>

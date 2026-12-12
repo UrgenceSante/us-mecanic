@@ -8,6 +8,7 @@ const api = vi.hoisted(() => ({
   createGarage: vi.fn(),
   renameGarage: vi.fn(),
   deactivateGarage: vi.fn(),
+  reactivateGarage: vi.fn(),
 }));
 vi.mock("../api/garagesApi", () => api);
 vi.mock("../../../hooks/useNotifSnack", () => ({
@@ -15,7 +16,9 @@ vi.mock("../../../hooks/useNotifSnack", () => ({
 }));
 
 function renderPage() {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
   render(
     <QueryClientProvider client={client}>
       <GaragesPage />
@@ -43,12 +46,18 @@ describe("GaragesPage", () => {
   });
 
   it("crée un garage", async () => {
-    api.createGarage.mockResolvedValue({ id: "g3", name: "Norauto", isActive: true });
+    api.createGarage.mockResolvedValue({
+      id: "g3",
+      name: "Norauto",
+      isActive: true,
+    });
     renderPage();
     await screen.findByText("Garage Dupont");
 
     fireEvent.click(screen.getByRole("button", { name: "Ajouter" }));
-    fireEvent.change(screen.getByLabelText(/Nom/), { target: { value: " Norauto " } });
+    fireEvent.change(screen.getByLabelText(/Nom/), {
+      target: { value: " Norauto " },
+    });
     fireEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
 
     await waitFor(() => expect(api.createGarage).toHaveBeenCalledWith("Norauto"));
@@ -57,13 +66,18 @@ describe("GaragesPage", () => {
   it("renomme un garage et affiche l'erreur métier en français", async () => {
     api.renameGarage.mockRejectedValue({
       isAxiosError: true,
-      response: { status: 409, data: { title: "Conflict", code: "garage.name_already_exists" } },
+      response: {
+        status: 409,
+        data: { title: "Conflict", code: "garage.name_already_exists" },
+      },
     });
     renderPage();
     await screen.findByText("Garage Dupont");
 
     fireEvent.click(screen.getByRole("button", { name: "Renommer Garage Dupont" }));
-    fireEvent.change(screen.getByLabelText(/Nom/), { target: { value: "Norauto" } });
+    fireEvent.change(screen.getByLabelText(/Nom/), {
+      target: { value: "Norauto" },
+    });
     fireEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
 
     expect(await screen.findByText("Un garage portant ce nom existe déjà.")).toBeInTheDocument();
@@ -71,7 +85,11 @@ describe("GaragesPage", () => {
   });
 
   it("désactive un garage", async () => {
-    api.deactivateGarage.mockResolvedValue({ id: "g1", name: "Garage Dupont", isActive: false });
+    api.deactivateGarage.mockResolvedValue({
+      id: "g1",
+      name: "Garage Dupont",
+      isActive: false,
+    });
     renderPage();
     await screen.findByText("Garage Dupont");
 
@@ -80,5 +98,21 @@ describe("GaragesPage", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Désactiver" }));
 
     await waitFor(() => expect(api.deactivateGarage).toHaveBeenCalledWith("g1"));
+  });
+
+  it("réactive une valeur désactivée après confirmation", async () => {
+    api.reactivateGarage.mockResolvedValue({
+      id: "g2",
+      name: "Ancien garage",
+      isActive: true,
+    });
+    renderPage();
+    await screen.findByText("Ancien garage");
+
+    fireEvent.click(screen.getByRole("button", { name: "Réactiver Ancien garage" }));
+    expect(api.reactivateGarage).not.toHaveBeenCalled();
+    fireEvent.click(await screen.findByRole("button", { name: "Réactiver" }));
+
+    await waitFor(() => expect(api.reactivateGarage).toHaveBeenCalledWith("g2"));
   });
 });

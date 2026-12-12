@@ -8,11 +8,14 @@ const api = vi.hoisted(() => ({
   createDeadlineType: vi.fn(),
   updateDeadlineType: vi.fn(),
   deactivateDeadlineType: vi.fn(),
+  reactivateDeadlineType: vi.fn(),
   getDeadlineThresholds: vi.fn(),
   updateDeadlineThresholds: vi.fn(),
 }));
 vi.mock("../api/deadlineTypesApi", () => api);
-vi.mock("../../vehicle-types/api/vehicleTypesApi", () => ({ listVehicleTypes: vi.fn().mockResolvedValue([]) }));
+vi.mock("../../vehicle-types/api/vehicleTypesApi", () => ({
+  listVehicleTypes: vi.fn().mockResolvedValue([]),
+}));
 vi.mock("../../../hooks/useNotifSnack", () => ({
   default: () => ({ notifySuccess: vi.fn(), notifyError: vi.fn() }),
 }));
@@ -39,7 +42,9 @@ const oneOff = {
 };
 
 function renderPage() {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
   render(
     <QueryClientProvider client={client}>
       <DeadlineTypesPage />
@@ -51,7 +56,10 @@ describe("DeadlineTypesPage", () => {
   beforeEach(() => {
     vi.resetAllMocks();
     api.listDeadlineTypes.mockResolvedValue([ars, oneOff]);
-    api.getDeadlineThresholds.mockResolvedValue({ dueSoonDays: 30, dueSoonKm: 2000 });
+    api.getDeadlineThresholds.mockResolvedValue({
+      dueSoonDays: 30,
+      dueSoonKm: 2000,
+    });
   });
 
   it("affiche périodicité, seuils propres ou globaux, et statut", async () => {
@@ -73,7 +81,9 @@ describe("DeadlineTypesPage", () => {
     await screen.findByText("Agrément ARS");
 
     fireEvent.click(screen.getByRole("button", { name: "Ajouter" }));
-    fireEvent.change(screen.getByLabelText(/Nom/), { target: { value: " Extincteur " } });
+    fireEvent.change(screen.getByLabelText(/Nom/), {
+      target: { value: " Extincteur " },
+    });
     fireEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
 
     await waitFor(() =>
@@ -90,13 +100,18 @@ describe("DeadlineTypesPage", () => {
   it("modifie un type en renvoyant tous les champs et affiche l'erreur métier", async () => {
     api.updateDeadlineType.mockRejectedValue({
       isAxiosError: true,
-      response: { status: 409, data: { title: "Conflict", code: "deadline_type.name_already_exists" } },
+      response: {
+        status: 409,
+        data: { title: "Conflict", code: "deadline_type.name_already_exists" },
+      },
     });
     renderPage();
     await screen.findByText("Agrément ARS");
 
     fireEvent.click(screen.getByRole("button", { name: "Modifier Agrément ARS" }));
-    fireEvent.change(screen.getByLabelText("Périodicité (mois)"), { target: { value: "24" } });
+    fireEvent.change(screen.getByLabelText("Périodicité (mois)"), {
+      target: { value: "24" },
+    });
     fireEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
 
     expect(await screen.findByText("Un type d'échéance portant ce nom existe déjà.")).toBeInTheDocument();
@@ -122,7 +137,10 @@ describe("DeadlineTypesPage", () => {
   });
 
   it("modifie les seuils globaux", async () => {
-    api.updateDeadlineThresholds.mockResolvedValue({ dueSoonDays: 45, dueSoonKm: 2000 });
+    api.updateDeadlineThresholds.mockResolvedValue({
+      dueSoonDays: 45,
+      dueSoonKm: 2000,
+    });
     renderPage();
 
     const days = await screen.findByLabelText(/Jours avant échéance/);
@@ -131,7 +149,26 @@ describe("DeadlineTypesPage", () => {
     fireEvent.click(screen.getByRole("button", { name: "Enregistrer les seuils" }));
 
     await waitFor(() =>
-      expect(api.updateDeadlineThresholds).toHaveBeenCalledWith({ dueSoonDays: 45, dueSoonKm: 2000 }),
+      expect(api.updateDeadlineThresholds).toHaveBeenCalledWith({
+        dueSoonDays: 45,
+        dueSoonKm: 2000,
+      }),
     );
+  });
+
+  it("réactive une valeur désactivée après confirmation", async () => {
+    api.reactivateDeadlineType.mockResolvedValue({
+      id: "t2",
+      name: "Contrôle initial",
+      isActive: true,
+    });
+    renderPage();
+    await screen.findByText("Contrôle initial");
+
+    fireEvent.click(screen.getByRole("button", { name: "Réactiver Contrôle initial" }));
+    expect(api.reactivateDeadlineType).not.toHaveBeenCalled();
+    fireEvent.click(await screen.findByRole("button", { name: "Réactiver" }));
+
+    await waitFor(() => expect(api.reactivateDeadlineType).toHaveBeenCalledWith("t2"));
   });
 });

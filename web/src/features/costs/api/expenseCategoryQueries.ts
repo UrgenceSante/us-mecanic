@@ -3,6 +3,7 @@ import {
   createExpenseCategory,
   deactivateExpenseCategory,
   listExpenseCategories,
+  reactivateExpenseCategory,
   renameExpenseCategory,
 } from "./expenseCategoriesApi";
 
@@ -25,7 +26,10 @@ function useInvalidateExpenseCategories() {
 
 export function useCreateExpenseCategory() {
   const onSuccess = useInvalidateExpenseCategories();
-  return useMutation({ mutationFn: (name: string) => createExpenseCategory(name), onSuccess });
+  return useMutation({
+    mutationFn: (name: string) => createExpenseCategory(name),
+    onSuccess,
+  });
 }
 
 export function useRenameExpenseCategory() {
@@ -38,5 +42,16 @@ export function useRenameExpenseCategory() {
 
 export function useDeactivateExpenseCategory() {
   const onSuccess = useInvalidateExpenseCategories();
-  return useMutation({ mutationFn: (id: string) => deactivateExpenseCategory(id), onSuccess });
+  return useMutation({
+    mutationFn: (id: string) => deactivateExpenseCategory(id),
+    onSuccess,
+  });
+}
+
+export function useReactivateExpenseCategory() {
+  const onSuccess = useInvalidateExpenseCategories();
+  return useMutation({
+    mutationFn: (id: string) => reactivateExpenseCategory(id),
+    onSuccess,
+  });
 }
