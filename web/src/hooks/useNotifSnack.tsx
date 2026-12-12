@@ -7,8 +7,8 @@ export default function useNotifSnack() {
     enqueueSnackbar(msg, { variant: "success" });
   const notifyError = (msg: string) =>
     enqueueSnackbar(msg, { variant: "error" });
-  const notifyWarning = (msg: string) =>
-    enqueueSnackbar(msg, { variant: "warning" });
+  const notifyWarning = (msg: string, autoHideDuration?: number) =>
+    enqueueSnackbar(msg, { variant: "warning", autoHideDuration });
 
   return { notifyError, notifySuccess, notifyWarning };
 }

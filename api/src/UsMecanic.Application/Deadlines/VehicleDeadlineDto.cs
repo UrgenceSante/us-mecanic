@@ -2,7 +2,10 @@ using UsMecanic.Domain.Deadlines;
 
 namespace UsMecanic.Application.Deadlines;
 
-/// <summary>Échéance d'un véhicule ; <paramref name="Status"/> est nul pour une échéance close.</summary>
+/// <summary>
+/// Échéance d'un véhicule ; <paramref name="Status"/> est nul pour une échéance close. <paramref name="InterventionId"/>
+/// n'est renseigné que dans la réponse d'une réalisation : c'est l'intervention créée (pour y joindre un justificatif).
+/// </summary>
 public sealed record VehicleDeadlineDto(
     Guid Id,
     Guid VehicleId,
@@ -15,7 +18,8 @@ public sealed record VehicleDeadlineDto(
     DateOnly? DueDate,
     int? DueKm,
     bool IsClosed,
-    DeadlineStatus? Status)
+    DeadlineStatus? Status,
+    Guid? InterventionId = null)
 {
     public static VehicleDeadlineDto From(VehicleDeadline deadline, string? typeName, DeadlineStatus? status)
     {
