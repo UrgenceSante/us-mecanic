@@ -9,13 +9,14 @@ import type { DashboardDeadline } from "../types/dashboard";
 
 interface Props {
   deadlines: DashboardDeadline[];
+  label: string;
   onComplete: (deadline: DashboardDeadline) => void;
 }
 
 /** Rendu mobile : une échéance par carte. */
-export default function DashboardDeadlineCards({ deadlines, onComplete }: Props) {
+export default function DashboardDeadlineCards({ deadlines, label, onComplete }: Props) {
   return (
-    <Stack gap={1} role="list" aria-label="Échéances proches ou dépassées">
+    <Stack gap={1} role="list" aria-label={`Échéances ${label.toLowerCase()}`}>
       {deadlines.map((d) => (
         <ListCard key={d.id}>
           <Stack gap={0.5}>

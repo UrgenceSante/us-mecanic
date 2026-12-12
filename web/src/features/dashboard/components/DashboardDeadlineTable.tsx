@@ -12,14 +12,16 @@ import DashboardDeadlineCards from "./DashboardDeadlineCards";
 
 interface DashboardDeadlineTableProps {
   deadlines: DashboardDeadline[];
+  /** Nom accessible de la liste (ex. « Dépassées »). */
+  label: string;
   onComplete: (deadline: DashboardDeadline) => void;
 }
 
-export default function DashboardDeadlineTable({ deadlines, onComplete }: DashboardDeadlineTableProps) {
+export default function DashboardDeadlineTable({ deadlines, label, onComplete }: DashboardDeadlineTableProps) {
   const compact = useBelow("sm");
-  if (compact) return <DashboardDeadlineCards deadlines={deadlines} onComplete={onComplete} />;
+  if (compact) return <DashboardDeadlineCards deadlines={deadlines} label={label} onComplete={onComplete} />;
   return (
-    <Table size="small" aria-label="Échéances proches ou dépassées">
+    <Table size="small" aria-label={`Échéances ${label.toLowerCase()}`}>
       <TableHead>
         <TableRow>
           <TableCell>Véhicule</TableCell>

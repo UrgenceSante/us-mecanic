@@ -1,7 +1,6 @@
 import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
-import { Button, Chip, Divider, IconButton, Stack, Tooltip, Typography } from "@mui/material";
-import { Fragment } from "react";
+import { Button, Chip, IconButton, Stack, Tooltip, Typography } from "@mui/material";
 import Amount from "../../../shared/components/Amount";
 import InvoiceActions from "../../documents/components/InvoiceActions";
 import { formatKm } from "../../mileage/types/format";
@@ -24,9 +23,8 @@ export default function InterventionList({ vehicleId, interventions, onDelete, o
   return (
     <Stack gap={1} component="ul" sx={{ listStyle: "none", margin: 0, padding: 0 }}>
       {interventions.map((i, index) => (
-        <Fragment key={i.id}>
-          {index > 0 && <Divider component="li" />}
-          <Stack component="li" gap={0.5}>
+        // Séparateur en bordure : un Divider `li` porterait role=separator, interdit dans une liste (axe « list »).
+        <Stack key={i.id} component="li" gap={0.5} sx={index > 0 ? { borderTop: 1, borderColor: "divider", pt: 1 } : undefined}>
             <Stack direction="row" alignItems="center" gap={0.5}>
               <Stack flexGrow={1}>
                 <Typography fontWeight="bold">{formatDateOnly(i.date)}</Typography>
@@ -88,8 +86,7 @@ export default function InterventionList({ vehicleId, interventions, onDelete, o
                 ))}
               </Stack>
             )}
-          </Stack>
-        </Fragment>
+        </Stack>
       ))}
     </Stack>
   );

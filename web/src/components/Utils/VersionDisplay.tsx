@@ -6,7 +6,7 @@ const version = packagejson.version || "x.x.x";
 
 export default function VersionDisplay() {
   return (
-    <Box sx={{ textAlign: "center" }}>
+    <Box component="footer" sx={{ textAlign: "center" }}>
       <Typography variant="caption" color="text.secondary">
         Version {version} – {appConfig.envName}
       </Typography>

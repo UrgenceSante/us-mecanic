@@ -29,7 +29,7 @@ export default function VehicleCompanyFilter({ label, value, onChange, allowMiss
       value={known ? value : ""}
       onChange={(e) => onChange(e.target.value)}
       helperText={hint}
-      sx={minWidth ? { width: { xs: "100%", sm: minWidth } } : { minWidth: 170, flex: { xs: "1 1 40%", md: "0 0 auto" } }}
+      sx={minWidth ? { width: { xs: "100%", sm: minWidth } } : { minWidth: 170 }}
     >
       <MenuItem value="">Tous</MenuItem>
       {allowMissing && <MenuItem value={OWNER_MISSING}>À renseigner</MenuItem>}
