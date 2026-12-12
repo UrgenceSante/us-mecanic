@@ -40,6 +40,15 @@ beforeEach(() => {
   cats.listExpenseCategories.mockResolvedValue([]);
 });
 
+describe("dépenses d'un véhicule sorti du parc", () => {
+  it("permet toujours d'ajouter une facture, et affiche « — » sur une ligne sans facture possible", async () => {
+    stubMobile(false);
+    renderExpenses("Retired");
+    expect(await screen.findByRole("button", { name: "Ajouter une facture à la dépense du 10/05/2026" })).toBeInTheDocument();
+    expect(screen.getAllByText("—")).toHaveLength(2);
+  });
+});
+
 describe.each([
   ["tableau", false],
   ["cartes mobiles", true],

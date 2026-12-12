@@ -1,5 +1,5 @@
 import AddIcon from "@mui/icons-material/Add";
-import { Alert, Button, CircularProgress, MenuItem, Paper, Stack, TextField, Typography } from "@mui/material";
+import { Alert, Button, CircularProgress, ListSubheader, MenuItem, Paper, Stack, TextField, Typography } from "@mui/material";
 import { useMemo, useState } from "react";
 import useNotifSnack from "../../../hooks/useNotifSnack";
 import { useDocumentCategories } from "../../document-categories/api/documentCategoryQueries";
@@ -27,7 +27,7 @@ export default function VehicleDocuments({ vehicleId }: VehicleDocumentsProps) {
   const documents = useDocuments(vehicleId, categoryId, invoicesOnly);
   const categories = useDocumentCategories(true);
   const add = useAddDocument(vehicleId);
-  const actions = useDocumentActions(vehicleId);
+  const { deleteDialog, ...handlers } = useDocumentActions(vehicleId);
 
   const categoryNames = useMemo(() => new Map((categories.data ?? []).map((c) => [c.id, c.name])), [categories.data]);
 
@@ -51,12 +51,13 @@ export default function VehicleDocuments({ vehicleId }: VehicleDocumentsProps) {
             sx={{ minWidth: 200 }}
           >
             <MenuItem value="">Toutes les catégories</MenuItem>
+            <MenuItem value={INVOICES_FILTER}>Factures</MenuItem>
+            <ListSubheader>Catégories</ListSubheader>
             {(categories.data ?? []).map((category) => (
               <MenuItem key={category.id} value={category.id}>
                 {category.name}
               </MenuItem>
             ))}
-            <MenuItem value={INVOICES_FILTER}>Factures</MenuItem>
           </TextField>
           <Button startIcon={<AddIcon />} onClick={() => setAdding(true)}>
             Ajouter un document
@@ -66,7 +67,7 @@ export default function VehicleDocuments({ vehicleId }: VehicleDocumentsProps) {
         {documents.isError && <Alert severity="error">{documentErrorMessage(documents.error)}</Alert>}
         {documents.data?.length === 0 && <Typography color="text.secondary">Aucun document</Typography>}
         {documents.data && documents.data.length > 0 && (
-          <DocumentList documents={documents.data} categoryNames={categoryNames} {...actions} />
+          <DocumentList documents={documents.data} categoryNames={categoryNames} {...handlers} />
         )}
       </Stack>
       {adding && (
@@ -84,7 +85,7 @@ export default function VehicleDocuments({ vehicleId }: VehicleDocumentsProps) {
           onClose={closeAdd}
         />
       )}
-      {actions.deleteDialog}
+      {deleteDialog}
     </Paper>
   );
 }

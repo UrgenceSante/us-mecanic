@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { documentKeys } from "../../documents/api/documentQueries";
 import type { ExpenseInput } from "../types/expense";
 import { expenseKeys } from "./expenseKeys";
 import { addExpense, deleteExpense, listExpenses, updateExpense } from "./expensesApi";
@@ -26,6 +27,10 @@ export function useUpdateExpense(vehicleId: string) {
 }
 
 export function useDeleteExpense(vehicleId: string) {
-  const onSuccess = useInvalidateExpenses(vehicleId);
+  const queryClient = useQueryClient();
+  const invalidateExpenses = useInvalidateExpenses(vehicleId);
+  // Les factures de la dépense sont supprimées avec elle.
+  const onSuccess = () =>
+    Promise.all([invalidateExpenses(), queryClient.invalidateQueries({ queryKey: documentKeys.vehicle(vehicleId) })]);
   return useMutation({ mutationFn: (expenseId: string) => deleteExpense(vehicleId, expenseId), onSuccess });
 }

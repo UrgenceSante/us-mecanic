@@ -26,7 +26,7 @@ export default function InvoiceListDialog({ vehicleId, target, ownerPhrase, onCl
   const { deleteDialog, ...handlers } = actions;
 
   return (
-    <Dialog open onClose={onClose} fullWidth maxWidth="md" fullScreen={fullScreen} aria-labelledby={titleId}>
+    <Dialog open onClose={onClose} fullWidth maxWidth="sm" fullScreen={fullScreen} aria-labelledby={titleId}>
       <DialogTitle id={titleId}>Factures de {ownerPhrase}</DialogTitle>
       <DialogContent>
         {invoices.isLoading && <CircularProgress size={24} aria-label="Chargement des factures" />}

@@ -1,6 +1,6 @@
-import AddIcon from "@mui/icons-material/Add";
+import NoteAddIcon from "@mui/icons-material/NoteAdd";
 import AttachFileIcon from "@mui/icons-material/AttachFile";
-import { Button, IconButton, Stack } from "@mui/material";
+import { Box, Button, Stack } from "@mui/material";
 import { useState } from "react";
 import useNotifSnack from "../../../hooks/useNotifSnack";
 import { documentErrorMessage } from "../api/documentErrors";
@@ -50,9 +50,18 @@ export default function InvoiceActions({ vehicleId, target, date, documentCount,
         </Button>
       )}
       {canAdd && (
-        <IconButton aria-label={`Ajouter une facture à ${ownerPhrase}`} title="Ajouter une facture" sx={touchTarget} onClick={() => setAdding(true)}>
-          <AddIcon fontSize="small" />
-        </IconButton>
+        <Button
+          size="small"
+          aria-label={`Ajouter une facture à ${ownerPhrase}`}
+          title="Ajouter une facture"
+          startIcon={<NoteAddIcon fontSize="small" />}
+          sx={{ ...touchTarget, "& .MuiButton-startIcon": { marginRight: { xs: 0, sm: 0.5 }, marginLeft: { xs: 0, sm: -0.5 } } }}
+          onClick={() => setAdding(true)}
+        >
+          <Box component="span" aria-hidden sx={{ display: { xs: "none", sm: "inline" } }}>
+            Facture
+          </Box>
+        </Button>
       )}
       {listing && <InvoiceListDialog vehicleId={vehicleId} target={target} ownerPhrase={ownerPhrase} onClose={() => setListing(false)} />}
       {adding && (

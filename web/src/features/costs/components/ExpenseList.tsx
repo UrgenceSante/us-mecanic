@@ -49,13 +49,17 @@ export default function ExpenseList({ vehicleId, expenses, editable, onEdit, onD
                 <Amount value={expense.amount} />
               </TableCell>
               <TableCell>
-                <InvoiceActions
-                  vehicleId={vehicleId}
-                  target={{ kind: "expense", id: expense.id }}
-                  date={formatDateOnly(expense.date)}
-                  documentCount={expense.documentCount}
-                  canAdd={canAttachInvoice(expense)}
-                />
+                {canAttachInvoice(expense) || expense.documentCount > 0 ? (
+                  <InvoiceActions
+                    vehicleId={vehicleId}
+                    target={{ kind: "expense", id: expense.id }}
+                    date={formatDateOnly(expense.date)}
+                    documentCount={expense.documentCount}
+                    canAdd={canAttachInvoice(expense)}
+                  />
+                ) : (
+                  "—"
+                )}
               </TableCell>
               {editable && (
                 <TableCell align="right" sx={{ whiteSpace: "nowrap" }}>

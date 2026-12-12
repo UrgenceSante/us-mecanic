@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { dashboardKeys } from "../../dashboard/api/dashboardQueries";
+import { documentKeys } from "../../documents/api/documentQueries";
 import { mileageErrorCode } from "../../mileage/api/mileageErrors";
 import { mileageKeys } from "../../mileage/api/mileageQueries";
 import { vehicleDeadlineKeys } from "../../vehicle-deadlines/api/vehicleDeadlineKeys";
@@ -43,6 +44,8 @@ export function useDeleteIntervention(vehicleId: string) {
         queryClient.invalidateQueries({ queryKey: vehicleDeadlineKeys.list(vehicleId) }),
         queryClient.invalidateQueries({ queryKey: vehicleKeys.all }),
         queryClient.invalidateQueries({ queryKey: dashboardKeys.all }),
+        // Les factures de l'intervention sont supprimées avec elle.
+        queryClient.invalidateQueries({ queryKey: documentKeys.vehicle(vehicleId) }),
       ]),
     // Déjà supprimée ailleurs : le carnet affiché est périmé, on le rafraîchit sans changer l'erreur exposée.
     onError: (error) =>

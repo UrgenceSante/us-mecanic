@@ -1,12 +1,19 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, renderHook, screen, waitFor } from "@testing-library/react";
+import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { useDeleteExpense } from "../../costs/api/expenseQueries";
+import { useDeleteIntervention } from "../../maintenance/api/interventionQueries";
 import InvoiceActions from "./InvoiceActions";
 
 const api = vi.hoisted(() => ({
   listInvoices: vi.fn(), addInvoice: vi.fn(), deleteDocument: vi.fn(), fetchDocumentContent: vi.fn(),
 }));
 const cats = vi.hoisted(() => ({ listDocumentCategories: vi.fn() }));
+const interventionsApi = vi.hoisted(() => ({ deleteIntervention: vi.fn() }));
+const expensesApi = vi.hoisted(() => ({ deleteExpense: vi.fn() }));
+vi.mock("../../maintenance/api/interventionsApi", () => interventionsApi);
+vi.mock("../../costs/api/expensesApi", () => expensesApi);
 vi.mock("../api/documentsApi", () => api);
 vi.mock("../../document-categories/api/documentCategoriesApi", () => cats);
 vi.mock("../../../hooks/useNotifSnack", () => ({ default: () => ({ notifySuccess: vi.fn(), notifyError: vi.fn() }) }));
@@ -121,5 +128,31 @@ describe("ajout d'une facture", () => {
     await screen.findByRole("button", { name: "Envoi en cours…" });
     fireEvent.click(screen.getByRole("button", { name: "Annuler" }));
     expect(screen.getByRole("dialog")).toBeTruthy();
+  });
+});
+
+describe("suppression d'une intervention ou d'une dépense", () => {
+  const keysOf = (spy: { mock: { calls: unknown[][] } }) =>
+    spy.mock.calls.map(([filters]) => (filters as { queryKey: unknown }).queryKey);
+
+  function wrapper() {
+    client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    return ({ children }: { children: ReactNode }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>;
+  }
+
+  it("invalide les documents du véhicule avec l'intervention", async () => {
+    interventionsApi.deleteIntervention.mockResolvedValue(undefined);
+    const { result } = renderHook(() => useDeleteIntervention("v1"), { wrapper: wrapper() });
+    const invalidate = vi.spyOn(client, "invalidateQueries");
+    await act(() => result.current.mutateAsync("i1"));
+    expect(keysOf(invalidate)).toContainEqual(["documents", "v1"]);
+  });
+
+  it("invalide les documents du véhicule avec la dépense", async () => {
+    expensesApi.deleteExpense.mockResolvedValue(undefined);
+    const { result } = renderHook(() => useDeleteExpense("v1"), { wrapper: wrapper() });
+    const invalidate = vi.spyOn(client, "invalidateQueries");
+    await act(() => result.current.mutateAsync("e1"));
+    expect(keysOf(invalidate)).toEqual([["expenses", "list", "v1"], ["documents", "v1"]]);
   });
 });
