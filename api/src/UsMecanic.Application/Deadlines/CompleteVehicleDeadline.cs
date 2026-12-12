@@ -57,6 +57,7 @@ public sealed class CompleteVehicleDeadline(
                 created.Error == InterventionErrors.DateInFuture ? DeadlineCompletionErrors.DateInFuture : created.Error!);
         }
 
-        return Result<VehicleDeadlineDto>.Success((await factory.BuildAsync(vehicleId, [deadline], cancellationToken))[0]);
+        var built = (await factory.BuildAsync(vehicleId, [deadline], cancellationToken))[0];
+        return Result<VehicleDeadlineDto>.Success(built with { InterventionId = created.Value.Id });
     }
 }

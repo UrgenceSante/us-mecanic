@@ -1,10 +1,11 @@
-import { Alert, TextField } from "@mui/material";
+import { Alert, FormLabel, TextField } from "@mui/material";
 import { useState } from "react";
 import AmountField from "../../../shared/components/AmountField";
 import FormDialog from "../../../shared/components/FormDialog";
 import FrenchDateField from "../../../shared/components/FrenchDateField";
 import { parseAmount } from "../../../shared/format/parseAmount";
 import useFormErrors from "../../../shared/hooks/useFormErrors";
+import DocumentFilePicker from "../../documents/components/DocumentFilePicker";
 import GarageSelect from "../../garages/components/GarageSelect";
 import { futureDateError, todayLocalIso } from "../../mileage/types/date";
 import type { DeadlineCompletionInput, VehicleDeadline } from "../types/vehicleDeadline";
@@ -17,7 +18,7 @@ interface CompleteDeadlineDialogProps {
   error: string | null;
   reasonRequired: boolean;
   confirmationRequired: boolean;
-  onSubmit: (input: DeadlineCompletionInput) => void;
+  onSubmit: (input: DeadlineCompletionInput, receipt: File | null) => void;
   /** Le km ou la date a changé alors qu'une confirmation était demandée : elle n'est plus valable. */
   onConfirmationInvalidated: () => void;
   onClose: () => void;
@@ -43,6 +44,8 @@ export default function CompleteDeadlineDialog({
   const [comment, setComment] = useState("");
   const [reason, setReason] = useState("");
   const [amount, setAmount] = useState("");
+  const [receipt, setReceipt] = useState<File | null>(null);
+  const [receiptError, setReceiptError] = useState<string | null>(null);
   const { errors, validate, clear, fieldProps } = useFormErrors<Field>();
 
   const kmRequired = deadline.intervalKm !== null || deadline.dueKm !== null;
@@ -61,7 +64,7 @@ export default function CompleteDeadlineDialog({
       amount: parsedAmount.error,
       reason: reasonRequired && trimmedReason === "" && "Indiquez le motif",
     });
-    if (!valid) return;
+    if (!valid || receiptError) return;
     onSubmit({
       date,
       kilometers: km === "" ? null : Number(km),
@@ -70,7 +73,7 @@ export default function CompleteDeadlineDialog({
       comment: comment.trim() === "" ? null : comment.trim(),
       reason: trimmedReason === "" ? null : trimmedReason,
       confirmHighMileage: confirmationRequired,
-    });
+    }, receipt);
   };
 
   return (
@@ -146,6 +149,17 @@ export default function CompleteDeadlineDialog({
         helperText="Facultatif"
         slotProps={{ htmlInput: { maxLength: 500 } }}
         onChange={(e) => setComment(e.target.value)}
+      />
+      <FormLabel component="div" sx={{ marginTop: 1, marginBottom: 0.5 }}>
+        Justificatif (PDF, JPEG, PNG, 10 Mo max)
+      </FormLabel>
+      <DocumentFilePicker
+        file={receipt}
+        error={receiptError}
+        onChange={(file, problem) => {
+          setReceipt(file);
+          setReceiptError(problem);
+        }}
       />
       {reasonRequired && (
         <TextField

@@ -4,6 +4,7 @@ import { useState } from "react";
 import useNotifSnack from "../../../hooks/useNotifSnack";
 import { useDeadlineTypes } from "../../deadline-types/api/deadlineTypeQueries";
 import type { VehicleStatus } from "../../vehicles/types/vehicle";
+import { RECEIPT_FAILED_MESSAGE } from "../api/completeWithReceipt";
 import { completionFlow } from "../api/completionFlow";
 import { deadlineErrorMessage } from "../api/vehicleDeadlineErrors";
 import { useAddVehicleDeadline, useCompleteVehicleDeadline, useVehicleDeadlines } from "../api/vehicleDeadlineQueries";
@@ -19,7 +20,7 @@ interface VehicleDeadlinesProps {
 }
 
 export default function VehicleDeadlines({ vehicleId, status, currentMileage }: VehicleDeadlinesProps) {
-  const { notifySuccess } = useNotifSnack();
+  const { notifySuccess, notifyWarning } = useNotifSnack();
   const [adding, setAdding] = useState(false);
   const [completing, setCompleting] = useState<VehicleDeadline | null>(null);
   const deadlines = useVehicleDeadlines(vehicleId);
@@ -46,10 +47,11 @@ export default function VehicleDeadlines({ vehicleId, status, currentMileage }: 
       },
     });
 
-  const submitComplete = (input: DeadlineCompletionInput) =>
-    complete.mutate(input, {
-      onSuccess: () => {
-        notifySuccess("Échéance réalisée");
+  const submitComplete = (input: DeadlineCompletionInput, receipt: File | null) =>
+    complete.mutate({ input, receipt }, {
+      onSuccess: ({ receiptFailed }) => {
+        if (receiptFailed) notifyWarning(RECEIPT_FAILED_MESSAGE);
+        else notifySuccess("Échéance réalisée");
         closeComplete();
       },
     });
