@@ -94,7 +94,8 @@ Le script charge des documents **fictifs**, générés par lui (PDF et image min
 
 1. Ouvrir la fiche de `DM-001-AA` et descendre à la section **Documents**.
 2. Montrer la ligne « Carte grise (démo) » (catégorie « Carte grise »), puis cliquer sur le bouton **Ouvrir Carte grise (démo)** : le PDF s'affiche (« Carte grise - DEMO - document fictif »). **Télécharger** et **Supprimer** sont proposés sur la même ligne.
-3. Montrer la ligne « Facture (démo) », la facture de l'intervention de `DM-001-AA`, et l'ouvrir de la même façon.
+3. Ouvrir le **Carnet d'entretien** de `DM-001-AA` : la première intervention (la plus ancienne) porte un bouton trombone avec le nombre de factures (« 1 facture »). Cliquer dessus : le dialogue « Factures de l'intervention du … » liste « Facture (démo) ». Ouvrir la facture avec **Ouvrir Facture (démo)** : l'image s'affiche.
+4. Revenir à la section **Documents** et choisir le filtre **Factures** : seule la facture reste, avec le libellé « Facture — intervention du … ».
 
 Message clé : les pièces du dossier d'un véhicule sont rangées par catégorie, à côté de son historique.
 
