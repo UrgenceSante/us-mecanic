@@ -205,11 +205,10 @@ describe("VehicleMaintenanceLog", () => {
     const field = screen.getByLabelText(/Montant/);
     fireEvent.change(field, { target: { value: "-2" } });
     expect(await screen.findByText("Le montant ne peut pas être négatif.")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
+    save();
     expect(api.changeInterventionAmount).not.toHaveBeenCalled();
     fireEvent.change(field, { target: { value: "" } });
-    fireEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
-
+    save();
     await waitFor(() => expect(api.changeInterventionAmount).toHaveBeenCalledWith("v1", "i1", null));
   });
 
