@@ -210,6 +210,17 @@ public class InvoiceEndpointsTests : IClassFixture<ApiFactory>
     }
 
     [Fact]
+    public async Task Refuse_invoicesOnly_combine_a_categoryId()
+    {
+        var vehicleId = await CreateVehicleAsync();
+
+        var response = await _client.GetAsync(new Uri($"/api/vehicles/{vehicleId}/documents?invoicesOnly=true&categoryId={Guid.NewGuid()}", UriKind.Relative));
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal("documents.filter_conflict", await CodeAsync(response));
+    }
+
+    [Fact]
     public async Task Supprimer_une_facture_passe_par_les_documents_du_vehicule()
     {
         var vehicleId = await CreateVehicleAsync();

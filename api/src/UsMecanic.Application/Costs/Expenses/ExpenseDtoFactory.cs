@@ -7,7 +7,7 @@ namespace UsMecanic.Application.Costs.Expenses;
 /// <summary>Construit les DTO avec le nom des catégories et le nombre de documents (une requête chacun), quel que soit le nombre de dépenses.</summary>
 public sealed class ExpenseDtoFactory(IExpenseCategoryRepository categories, IDocumentRepository documents, BusinessCalendar calendar)
 {
-    public async Task<IReadOnlyList<ExpenseDto>> BuildAsync(IReadOnlyList<Expense> expenses, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<ExpenseDto>> BuildAsync(Guid vehicleId, IReadOnlyList<Expense> expenses, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(expenses);
 
@@ -17,7 +17,7 @@ public sealed class ExpenseDtoFactory(IExpenseCategoryRepository categories, IDo
         }
 
         var names = (await categories.ListAsync(includeInactive: true, cancellationToken)).ToDictionary(c => c.Id, c => c.Name);
-        var counts = await documents.CountByExpenseAsync(expenses[0].VehicleId, cancellationToken);
+        var counts = await documents.CountByExpenseAsync(vehicleId, cancellationToken);
         var today = calendar.Today;
         return
         [

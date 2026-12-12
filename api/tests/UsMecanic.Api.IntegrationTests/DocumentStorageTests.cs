@@ -4,6 +4,7 @@ using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using UsMecanic.Application.Documents;
+using UsMecanic.Application.Maintenance.Interventions;
 using UsMecanic.Domain.Documents;
 using UsMecanic.Infrastructure.Persistence;
 
@@ -177,6 +178,35 @@ public class DocumentStorageTests : IClassFixture<ApiFactory>
         Assert.True(response.IsSuccessStatusCode);
         Assert.Equal(0, await CountAsync("documents", document.Id));
         Assert.Equal(0, await CountAsync("document_contents", document.Id));
+    }
+
+    [Fact]
+    public async Task Un_echec_de_validation_annule_la_suppression_de_l_intervention_et_conserve_ses_documents()
+    {
+        var vehicleId = await CreateVehicleAsync();
+        var interventionId = await CreateInterventionAsync(vehicleId);
+        var document = await StoreAsync(Document.CreateInvoice(vehicleId, interventionId, null, null, PdfFile(), DateTimeOffset.UtcNow).Value, Pdf);
+
+        await using (var scope = _factory.Services.CreateAsyncScope())
+        {
+            var interventions = scope.ServiceProvider.GetRequiredService<IInterventionRepository>();
+            var intervention = await interventions.GetAsync(vehicleId, interventionId, CancellationToken.None);
+            interventions.Remove(intervention!);
+
+            // Changement invalide dans la même unité de travail : clé étrangère vers un véhicule et une intervention inexistants.
+            var invalid = Document.CreateInvoice(Guid.NewGuid(), Guid.NewGuid(), null, null, PdfFile(), DateTimeOffset.UtcNow).Value;
+            scope.ServiceProvider.GetRequiredService<IDocumentRepository>().Add(invalid);
+
+            await Assert.ThrowsAsync<DbUpdateException>(() => interventions.SaveChangesAsync(CancellationToken.None));
+        }
+
+        await using var check = _factory.Services.CreateAsyncScope();
+        var db = check.ServiceProvider.GetRequiredService<UsMecanicDbContext>();
+        var interventionCount = await db.Database.SqlQuery<int>($"SELECT count(*)::int AS \"Value\" FROM interventions WHERE id = {interventionId}").SingleAsync();
+        Assert.Equal(1, interventionCount);
+        Assert.Equal(1, await CountAsync("documents", document.Id));
+        Assert.Equal(1, await CountAsync("document_contents", document.Id));
+        Assert.Equal(Pdf, await check.ServiceProvider.GetRequiredService<IDocumentStorage>().ReadAsync(document.Id, CancellationToken.None));
     }
 
     [Fact]
