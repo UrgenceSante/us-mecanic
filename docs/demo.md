@@ -88,9 +88,20 @@ Message clé : le parc d'un groupe de sociétés se pilote au même endroit, ave
 
 Message clé : l'application s'adapte au métier (ambulance, funéraire, PSL) sans développement.
 
+### Étape 7 — Documents (1 min)
+
+Le script charge des documents **fictifs**, générés par lui (PDF et image minimaux, sans donnée réelle) : une carte grise sur `DM-001-AA`, une attestation d'assurance sur l'ambulance `DM-002-AA`, une qualification thermique (PSL) sur le véhicule PSL `DM-009-AA`, et une facture (image) sur la première intervention de `DM-001-AA`.
+
+1. Ouvrir la fiche de `DM-001-AA` et descendre à la section **Documents**.
+2. Montrer la ligne « Carte grise (démo) » (catégorie « Carte grise »), puis cliquer sur le bouton **Ouvrir Carte grise (démo)** : le PDF s'affiche (« Carte grise - DEMO - document fictif »). **Télécharger** et **Supprimer** sont proposés sur la même ligne.
+3. Ouvrir le **Carnet d'entretien** de `DM-001-AA` : la première intervention (la plus ancienne) porte un bouton trombone avec le nombre de factures (« 1 facture »). Cliquer dessus : le dialogue « Factures de l'intervention du … » liste « Facture (démo) ». Ouvrir la facture avec **Ouvrir Facture (démo)** : l'image s'affiche.
+4. Revenir à la section **Documents** et choisir le filtre **Factures** : seule la facture reste, avec le libellé « Facture — intervention du … ».
+
+Message clé : les pièces du dossier d'un véhicule sont rangées par catégorie, à côté de son historique.
+
 ## 3. Limites connues de la v1
 
 1. Pas d'authentification ni de rôles avant la phase 9. La démo tourne avec l'authentification désactivée, réservée au dev.
 2. Carburant et péages : non saisissables, ils viendront de connecteurs en phase 8.
-3. Documents (carte grise, attestations, factures) : phase 6.
+3. Documents : seuls des fichiers fictifs sont chargés par le script ; les vrais documents se déposent depuis la fiche du véhicule.
 4. L'application chauffeur qui signale les problèmes est hors de ce dépôt ; la démo crée les signalements par l'API.

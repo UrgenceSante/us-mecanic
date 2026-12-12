@@ -213,7 +213,11 @@ intervention() {
     '{date: $d, garageId: $g, amount: $a, work: $w}')"
 }
 step "Interventions du carnet d'entretien"
-while IFS='|' read -r n days garage amount work; do intervention "$n" "$days" "$garage" "$amount" "$work" >/dev/null; done <<'EOT'
+declare -A FIRST_INTERVENTION # première intervention de chaque véhicule (support des factures de démo)
+while IFS='|' read -r n days garage amount work; do
+  id=$(intervention "$n" "$days" "$garage" "$amount" "$work" | jq -r '.id')
+  if [[ -z "${FIRST_INTERVENTION[$n]:-}" ]]; then FIRST_INTERVENTION[$n]=$id; fi
+done <<'EOT'
 1|200|Garage Démo Centre|642.50|Vidange, filtres et plaquettes de frein avant
 1|45|Pneus Démo Express|480.00|Remplacement de deux pneus avant
 2|150|Garage Démo Centre|1180.90|Remplacement de l'embrayage
@@ -226,6 +230,85 @@ while IFS='|' read -r n days garage amount work; do intervention "$n" "$days" "$
 9|100|Atelier Froid Démo|760.00|Contrôle et recharge du groupe froid
 10|20|Désinfection Démo Services|95.00|Désinfection complète de la cellule
 EOT
+
+# --- Documents fictifs --------------------------------------------------------------------------
+# Fichiers générés ici (aucun fichier réel), dans un répertoire temporaire supprimé en sortie.
+TMP_DIR=$(mktemp -d)
+trap 'rm -rf "$TMP_DIR"' EXIT
+
+# make_pdf FICHIER TEXTE : PDF minimal valide d'une page (texte ASCII, sans parenthèse ni barre oblique inverse).
+make_pdf() {
+  local file="$1" text="$2" content="" obj offset=9 xref
+  content="BT /F1 18 Tf 72 720 Td ($text) Tj ET"
+  local objects=(
+    $'1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n'
+    $'2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n'
+    $'3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>\nendobj\n'
+    $'4 0 obj\n<< /Length '"${#content}"$' >>\nstream\n'"$content"$'\nendstream\nendobj\n'
+    $'5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n'
+  )
+  printf '%%PDF-1.4\n' >"$file"
+  xref=$'xref\n0 6\n0000000000 65535 f \n'
+  for obj in "${objects[@]}"; do
+    printf '%s' "$obj" >>"$file"
+    xref+=$(printf '%010d 00000 n \n' "$offset")$'\n'
+    offset=$((offset + $(printf '%s' "$obj" | wc -c)))
+  done
+  printf '%s' "$xref" >>"$file"
+  printf 'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n%d\n%%%%EOF\n' "$offset" >>"$file"
+}
+# PNG fictif : image de 1 pixel, en base64.
+make_png() { printf '%s' 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==' | base64 -d >"$1"; }
+
+# category_id NOM : id de la catégorie de document (catégories créées par la migration).
+category_id() {
+  local id
+  id=$(api GET "/api/document-categories" | jq -r --arg n "$1" '[.[] | select(.name == $n)][0].id // empty')
+  if [[ -z "$id" ]] && ((DRY_RUN)); then id="id-categorie-$1"; fi
+  [[ -n "$id" ]] || die "catégorie de document introuvable : $1"
+  printf '%s' "$id"
+}
+
+# upload CHEMIN FICHIER TYPE_MIME LIBELLE [CATEGORIE_ID] : envoi multipart, écrit la réponse JSON sur stdout.
+upload() {
+  local path="$1" file="$2" mime="$3" label="$4" category="${5:-}"
+  local args=(-sS -X POST -w $'\n%{http_code}' -F "file=@$file;type=$mime" --form-string "label=$label")
+  if [[ -n "$category" ]]; then args+=(--form-string "categoryId=$category"); fi
+  if ((DRY_RUN)); then
+    printf '   POST %s (multipart : file=@%s;type=%s, label=%s, categoryId=%s)\n' "$path" "$(basename "$file")" "$mime" "$label" "$category" >&2
+    DRY_COUNTER=$((DRY_COUNTER + 1))
+    printf '{"id":"00000000-0000-0000-0000-%012d"}\n' "$DRY_COUNTER"
+    return 0
+  fi
+  local out code
+  out=$(curl "${args[@]}" "$API_URL$path") || die "envoi impossible : POST $path"
+  code="${out##*$'\n'}"
+  out="${out%$'\n'*}"
+  if [[ "$code" != 2* ]]; then
+    printf 'ERREUR : POST %s -> HTTP %s\n%s\n' "$path" "$code" "$(jq . <<<"$out" 2>/dev/null || echo "$out")" >&2
+    exit 1
+  fi
+  printf '%s' "$out"
+}
+
+step "Documents fictifs (PDF et image générés par le script)"
+PDF_CARTE="$TMP_DIR/carte-grise-demo.pdf"
+PDF_ASSURANCE="$TMP_DIR/attestation-assurance-demo.pdf"
+PDF_THERMIQUE="$TMP_DIR/qualification-thermique-demo.pdf"
+PNG_FACTURE="$TMP_DIR/facture-demo.png"
+make_pdf "$PDF_CARTE" "Carte grise - DEMO - document fictif"
+make_pdf "$PDF_ASSURANCE" "Attestation d'assurance - DEMO - document fictif"
+make_pdf "$PDF_THERMIQUE" "Qualification thermique PSL - DEMO - document fictif"
+make_png "$PNG_FACTURE"
+
+upload "/api/vehicles/${VID[1]}/documents" "$PDF_CARTE" application/pdf "Carte grise (démo)" "$(category_id "Carte grise")" >/dev/null
+info "${PLATE[1]} : carte grise (PDF)"
+upload "/api/vehicles/${VID[2]}/documents" "$PDF_ASSURANCE" application/pdf "Attestation d'assurance (démo)" "$(category_id "Attestation d'assurance")" >/dev/null
+info "${PLATE[2]} : attestation d'assurance (PDF, ambulance)"
+upload "/api/vehicles/${VID[9]}/documents" "$PDF_THERMIQUE" application/pdf "Qualification thermique (démo)" "$(category_id "Qualification thermique (PSL)")" >/dev/null
+info "${PLATE[9]} : qualification thermique (PDF, véhicule PSL)"
+upload "/api/vehicles/${VID[1]}/interventions/${FIRST_INTERVENTION[1]}/invoices" "$PNG_FACTURE" image/png "Facture (démo)" >/dev/null
+info "${PLATE[1]} : facture (PNG) sur sa première intervention"
 
 # --- Problèmes ----------------------------------------------------------------------------------
 # report N JOURS_AVANT DESCRIPTION AUTEUR : id du problème
