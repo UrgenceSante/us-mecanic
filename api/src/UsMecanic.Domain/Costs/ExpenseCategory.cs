@@ -47,6 +47,8 @@ public sealed class ExpenseCategory
 
     public void Deactivate() => IsActive = false;
 
+    public void Reactivate() => IsActive = true;
+
     /// <summary>
     /// Erreur à renvoyer si cette catégorie est choisie pour une nouvelle dépense alors qu'elle est inactive ;
     /// <c>null</c> si elle est acceptée. Les dépenses déjà enregistrées ne sont pas concernées.

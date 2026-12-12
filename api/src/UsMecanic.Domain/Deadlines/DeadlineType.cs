@@ -76,6 +76,8 @@ public sealed class DeadlineType
 
     public void Deactivate() => IsActive = false;
 
+    public void Reactivate() => IsActive = true;
+
     /// <summary>Valide les données d'un type et renvoie le nom nettoyé : nom obligatoire, valeurs définies strictement positives.</summary>
     public static Result<string> Validate(string? name, DeadlineTypeSettings? settings)
     {

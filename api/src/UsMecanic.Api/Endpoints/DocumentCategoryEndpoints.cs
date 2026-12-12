@@ -31,6 +31,10 @@ internal static class DocumentCategoryEndpoints
                 (await useCase.ExecuteAsync(id, ct)).ToOk())
             .WithSummary("Désactive une catégorie (elle n'est plus proposée mais reste affichée sur les documents déjà classés)");
 
+        documentCategories.MapPost("/{id:guid}/reactivate", async (Guid id, ReactivateDocumentCategory useCase, CancellationToken ct) =>
+                (await useCase.ExecuteAsync(id, ct)).ToOk())
+            .WithSummary("Réactive une valeur désactivée (idempotent : sans effet si déjà active)");
+
         return app;
     }
 }

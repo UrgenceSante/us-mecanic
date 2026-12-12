@@ -31,6 +31,10 @@ internal static class CompanyEndpoints
                 (await useCase.ExecuteAsync(id, ct)).ToOk())
             .WithSummary("Désactive une société (elle n'est plus proposée mais reste affichée sur les véhicules et locations qui la citent)");
 
+        companies.MapPost("/{id:guid}/reactivate", async (Guid id, ReactivateCompany useCase, CancellationToken ct) =>
+                (await useCase.ExecuteAsync(id, ct)).ToOk())
+            .WithSummary("Réactive une valeur désactivée (idempotent : sans effet si déjà active)");
+
         return app;
     }
 }
