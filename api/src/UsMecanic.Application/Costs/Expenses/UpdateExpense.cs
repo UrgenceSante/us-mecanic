@@ -57,6 +57,6 @@ public sealed class UpdateExpense(
         }
 
         await expenses.SaveChangesAsync(cancellationToken);
-        return Result<ExpenseDto>.Success((await factory.BuildAsync([expense], cancellationToken))[0]);
+        return Result<ExpenseDto>.Success((await factory.BuildAsync(vehicleId, [expense], cancellationToken))[0]);
     }
 }

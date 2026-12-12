@@ -38,7 +38,7 @@ public sealed class AddExpense(
 
         expenses.Add(created.Value);
         await expenses.SaveChangesAsync(cancellationToken);
-        return Result<ExpenseDto>.Success((await factory.BuildAsync([created.Value], cancellationToken))[0]);
+        return Result<ExpenseDto>.Success((await factory.BuildAsync(vehicleId, [created.Value], cancellationToken))[0]);
     }
 
     /// <summary>Catégorie choisie : elle doit exister et être active.</summary>

@@ -15,6 +15,6 @@ public sealed class ListExpenses(MileageVehicleGuard guard, IExpenseRepository e
         }
 
         var list = await expenses.ListByVehicleAsync(vehicleId, cancellationToken);
-        return Result<IReadOnlyList<ExpenseDto>>.Success(await factory.BuildAsync(list, cancellationToken));
+        return Result<IReadOnlyList<ExpenseDto>>.Success(await factory.BuildAsync(vehicleId, list, cancellationToken));
     }
 }
