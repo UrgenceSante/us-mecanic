@@ -8,12 +8,14 @@ interface ReactivateDialogProps {
   /** Accorde le texte au féminin (« Elle sera de nouveau proposée »). */
   feminine?: boolean;
   submitting: boolean;
+  /** Erreur de l'API, affichée dans le dialogue (qui reste ouvert). */
+  error?: string | null;
   onConfirm: () => void;
   onClose: () => void;
 }
 
 /** Confirmation légère de réactivation d'une valeur de référentiel (action non destructrice, bouton non rouge). */
-export default function ReactivateDialog({ definite, name, feminine = false, submitting, onConfirm, onClose }: ReactivateDialogProps) {
+export default function ReactivateDialog({ definite, name, feminine = false, submitting, error, onConfirm, onClose }: ReactivateDialogProps) {
   return (
     <ConfirmDialog
       title={`Réactiver ${definite}`}
@@ -21,10 +23,11 @@ export default function ReactivateDialog({ definite, name, feminine = false, sub
       definitive={false}
       destructive={false}
       submitting={submitting}
+      error={error}
       onConfirm={onConfirm}
       onClose={onClose}
     >
-      Réactiver {definite} « {name} » ? {feminine ? "Elle sera de nouveau proposée" : "Il sera de nouveau proposé"} à la saisie.
+      Réactiver {definite} « {name} » ? {feminine ? "Elle sera de nouveau proposée" : "Il sera de nouveau proposé"} à la saisie.
     </ConfirmDialog>
   );
 }
