@@ -73,7 +73,7 @@ export default function VehicleExpenses({ vehicleId, status }: VehicleExpensesPr
         {expenses.data?.length === 0 && <Typography color="text.secondary">Aucune dépense enregistrée pour ce véhicule.</Typography>}
         {expenses.data && expenses.data.length > 0 && (
           <>
-            <ExpenseList expenses={expenses.data} editable={!retired} onEdit={setEditing} onDelete={setDeleting} />
+            <ExpenseList vehicleId={vehicleId} expenses={expenses.data} editable={!retired} onEdit={setEditing} onDelete={setDeleting} />
             <ExpensesTotals expenses={expenses.data} />
           </>
         )}
