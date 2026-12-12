@@ -2,7 +2,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { vehicleKeys } from "../../vehicles/api/vehicleQueries";
 import {
   createVehicleType,
-  deactivateVehicleType, reactivateVehicleType,
+  deactivateVehicleType,
+  reactivateVehicleType,
   listVehicleTypes,
   renameVehicleType,
 } from "./vehicleTypesApi";

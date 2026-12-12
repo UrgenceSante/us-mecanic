@@ -1,7 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   createDocumentCategory,
-  deactivateDocumentCategory, reactivateDocumentCategory,
+  deactivateDocumentCategory,
+  reactivateDocumentCategory,
   listDocumentCategories,
   renameDocumentCategory,
 } from "./documentCategoriesApi";
