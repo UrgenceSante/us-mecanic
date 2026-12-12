@@ -5,10 +5,12 @@ import { IconButton, Table, TableBody, TableCell, TableContainer, TableHead, Tab
 import Amount from "../../../shared/components/Amount";
 import ExpenseStatusChips from "./ExpenseStatusChips";
 import { formatDateOnly } from "../../vehicles/components/vehicleForm";
-import { isManualExpense, type Expense } from "../types/expense";
+import InvoiceActions from "../../documents/components/InvoiceActions";
+import { canAttachInvoice, isManualExpense, type Expense } from "../types/expense";
 import ExpenseCards from "./ExpenseCards";
 
 interface ExpenseListProps {
+  vehicleId: string;
   expenses: Expense[];
   /** Faux : véhicule sorti du parc, aucune action. */
   editable: boolean;
@@ -16,9 +18,9 @@ interface ExpenseListProps {
   onDelete: (expense: Expense) => void;
 }
 
-export default function ExpenseList({ expenses, editable, onEdit, onDelete }: ExpenseListProps) {
+export default function ExpenseList({ vehicleId, expenses, editable, onEdit, onDelete }: ExpenseListProps) {
   const compact = useMediaQuery(useTheme().breakpoints.down("sm"));
-  if (compact) return <ExpenseCards expenses={expenses} editable={editable} onEdit={onEdit} onDelete={onDelete} />;
+  if (compact) return <ExpenseCards vehicleId={vehicleId} expenses={expenses} editable={editable} onEdit={onEdit} onDelete={onDelete} />;
   return (
     <TableContainer>
       <Table size="small">
@@ -28,6 +30,7 @@ export default function ExpenseList({ expenses, editable, onEdit, onDelete }: Ex
             <TableCell>Catégorie</TableCell>
             <TableCell>Libellé</TableCell>
             <TableCell align="right">Montant</TableCell>
+            <TableCell>Factures</TableCell>
             {editable && <ActionsHeaderCell />}
           </TableRow>
         </TableHead>
@@ -44,6 +47,15 @@ export default function ExpenseList({ expenses, editable, onEdit, onDelete }: Ex
               <TableCell>{expense.label}</TableCell>
               <TableCell align="right">
                 <Amount value={expense.amount} />
+              </TableCell>
+              <TableCell>
+                <InvoiceActions
+                  vehicleId={vehicleId}
+                  target={{ kind: "expense", id: expense.id }}
+                  date={formatDateOnly(expense.date)}
+                  documentCount={expense.documentCount}
+                  canAdd={canAttachInvoice(expense)}
+                />
               </TableCell>
               {editable && (
                 <TableCell align="right" sx={{ whiteSpace: "nowrap" }}>

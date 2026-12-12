@@ -13,6 +13,8 @@ interface DocumentListProps {
   documents: VehicleDocument[];
   /** Nom de catégorie par identifiant. */
   categoryNames: Map<string, string>;
+  /** Faux dans la liste des factures d'une ligne : la colonne rattachement n'a pas de sens. */
+  showCategory?: boolean;
   onOpen: (document: VehicleDocument) => void;
   onDownload: (document: VehicleDocument) => void;
   onDelete: (document: VehicleDocument) => void;
@@ -20,7 +22,7 @@ interface DocumentListProps {
 
 const touchTarget = { width: 44, height: 44 };
 
-function Actions({ document, onOpen, onDownload, onDelete }: Omit<DocumentListProps, "documents" | "categoryNames"> & { document: VehicleDocument }) {
+function Actions({ document, onOpen, onDownload, onDelete }: Pick<DocumentListProps, "onOpen" | "onDownload" | "onDelete"> & { document: VehicleDocument }) {
   const name = documentDisplayName(document);
   return (
     <Stack direction="row" sx={{ whiteSpace: "nowrap" }}>
@@ -37,9 +39,11 @@ function Actions({ document, onOpen, onDownload, onDelete }: Omit<DocumentListPr
   );
 }
 
-export default function DocumentList({ documents, categoryNames, ...actions }: DocumentListProps) {
+export default function DocumentList({ documents, categoryNames, showCategory = true, ...actions }: DocumentListProps) {
   const compact = useBelow("sm");
-  const categoryOf = (document: VehicleDocument) => (document.categoryId && categoryNames.get(document.categoryId)) || "-";
+  /** Une facture affiche son rattachement (« Facture — intervention du JJ/MM/AAAA ») à la place de la catégorie. */
+  const categoryOf = (document: VehicleDocument) =>
+    document.attachmentLabel || (document.categoryId && categoryNames.get(document.categoryId)) || "-";
 
   if (compact) {
     return (
@@ -52,7 +56,9 @@ export default function DocumentList({ documents, categoryNames, ...actions }: D
                   {documentDisplayName(document)}
                 </Typography>
                 <Typography variant="body2" color="text.secondary">
-                  {categoryOf(document)} · {formatParisDate(document.addedAt)} · {formatFileSize(document.sizeBytes)}
+                  {[showCategory ? categoryOf(document) : null, formatParisDate(document.addedAt), formatFileSize(document.sizeBytes)]
+                    .filter(Boolean)
+                    .join(" · ")}
                 </Typography>
               </Stack>
               <Actions document={document} {...actions} />
@@ -69,7 +75,7 @@ export default function DocumentList({ documents, categoryNames, ...actions }: D
         <TableHead>
           <TableRow>
             <TableCell>Document</TableCell>
-            <TableCell>Catégorie</TableCell>
+            {showCategory && <TableCell>Catégorie</TableCell>}
             <TableCell>Ajouté le</TableCell>
             <TableCell align="right">Taille</TableCell>
             <ActionsHeaderCell />
@@ -79,7 +85,7 @@ export default function DocumentList({ documents, categoryNames, ...actions }: D
           {documents.map((document) => (
             <TableRow key={document.id}>
               <TableCell sx={{ overflowWrap: "anywhere" }}>{documentDisplayName(document)}</TableCell>
-              <TableCell>{categoryOf(document)}</TableCell>
+              {showCategory && <TableCell>{categoryOf(document)}</TableCell>}
               <TableCell>{formatParisDate(document.addedAt)}</TableCell>
               <TableCell align="right">{formatFileSize(document.sizeBytes)}</TableCell>
               <TableCell align="right">

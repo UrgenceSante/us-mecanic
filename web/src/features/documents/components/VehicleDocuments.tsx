@@ -4,12 +4,13 @@ import { useMemo, useState } from "react";
 import useNotifSnack from "../../../hooks/useNotifSnack";
 import { useDocumentCategories } from "../../document-categories/api/documentCategoryQueries";
 import { documentErrorMessage } from "../api/documentErrors";
-import { useAddDocument, useDeleteDocument, useDocuments } from "../api/documentQueries";
-import type { VehicleDocument } from "../types/document";
+import { useAddDocument, useDocuments } from "../api/documentQueries";
 import AddDocumentDialog from "./AddDocumentDialog";
-import DeleteDocumentDialog from "./DeleteDocumentDialog";
 import DocumentList from "./DocumentList";
-import { downloadDocument, openDocument } from "./documentBlob";
+import useDocumentActions from "./useDocumentActions";
+
+/** Valeur du filtre « Factures » : ne peut pas être un identifiant de catégorie. */
+const INVOICES_FILTER = "invoices";
 
 interface VehicleDocumentsProps {
   vehicleId: string;
@@ -17,14 +18,16 @@ interface VehicleDocumentsProps {
 
 /** Section « Documents » de la fiche véhicule. Un véhicule sorti du parc peut recevoir des documents. */
 export default function VehicleDocuments({ vehicleId }: VehicleDocumentsProps) {
-  const { notifySuccess, notifyError } = useNotifSnack();
-  const [categoryId, setCategoryId] = useState<string | null>(null);
+  const { notifySuccess } = useNotifSnack();
+  // Une seule entrée de filtre : une catégorie, « Factures » ou rien. Les deux filtres ne se combinent jamais.
+  const [filter, setFilter] = useState<string>("");
+  const invoicesOnly = filter === INVOICES_FILTER;
+  const categoryId = filter === "" || invoicesOnly ? null : filter;
   const [adding, setAdding] = useState(false);
-  const [deleting, setDeleting] = useState<VehicleDocument | null>(null);
-  const documents = useDocuments(vehicleId, categoryId);
+  const documents = useDocuments(vehicleId, categoryId, invoicesOnly);
   const categories = useDocumentCategories(true);
   const add = useAddDocument(vehicleId);
-  const remove = useDeleteDocument(vehicleId);
+  const actions = useDocumentActions(vehicleId);
 
   const categoryNames = useMemo(() => new Map((categories.data ?? []).map((c) => [c.id, c.name])), [categories.data]);
 
@@ -32,24 +35,6 @@ export default function VehicleDocuments({ vehicleId }: VehicleDocumentsProps) {
     setAdding(false);
     add.reset();
   };
-  const closeDelete = () => {
-    setDeleting(null);
-    remove.reset();
-  };
-
-  // Pas de async/await ici : l'ouverture de l'onglet doit rester synchrone dans le clic (iOS).
-  const run = (action: Promise<void>) => action.catch((error: unknown) => notifyError(documentErrorMessage(error)));
-  const open = (document: VehicleDocument) => void run(openDocument(document));
-  const download = (document: VehicleDocument) => void run(downloadDocument(document));
-
-  const confirmDelete = () =>
-    deleting &&
-    remove.mutate(deleting.id, {
-      onSuccess: () => {
-        notifySuccess("Document supprimé");
-        closeDelete();
-      },
-    });
 
   return (
     <Paper sx={{ padding: 2 }}>
@@ -61,8 +46,8 @@ export default function VehicleDocuments({ vehicleId }: VehicleDocumentsProps) {
             select
             size="small"
             label="Catégorie"
-            value={categoryId ?? ""}
-            onChange={(event) => setCategoryId(event.target.value || null)}
+            value={filter}
+            onChange={(event) => setFilter(event.target.value)}
             sx={{ minWidth: 200 }}
           >
             <MenuItem value="">Toutes les catégories</MenuItem>
@@ -71,6 +56,7 @@ export default function VehicleDocuments({ vehicleId }: VehicleDocumentsProps) {
                 {category.name}
               </MenuItem>
             ))}
+            <MenuItem value={INVOICES_FILTER}>Factures</MenuItem>
           </TextField>
           <Button startIcon={<AddIcon />} onClick={() => setAdding(true)}>
             Ajouter un document
@@ -80,7 +66,7 @@ export default function VehicleDocuments({ vehicleId }: VehicleDocumentsProps) {
         {documents.isError && <Alert severity="error">{documentErrorMessage(documents.error)}</Alert>}
         {documents.data?.length === 0 && <Typography color="text.secondary">Aucun document</Typography>}
         {documents.data && documents.data.length > 0 && (
-          <DocumentList documents={documents.data} categoryNames={categoryNames} onOpen={open} onDownload={download} onDelete={setDeleting} />
+          <DocumentList documents={documents.data} categoryNames={categoryNames} {...actions} />
         )}
       </Stack>
       {adding && (
@@ -98,15 +84,7 @@ export default function VehicleDocuments({ vehicleId }: VehicleDocumentsProps) {
           onClose={closeAdd}
         />
       )}
-      {deleting && (
-        <DeleteDocumentDialog
-          document={deleting}
-          submitting={remove.isPending}
-          error={remove.isError ? documentErrorMessage(remove.error) : null}
-          onConfirm={confirmDelete}
-          onClose={closeDelete}
-        />
-      )}
+      {actions.deleteDialog}
     </Paper>
   );
 }
