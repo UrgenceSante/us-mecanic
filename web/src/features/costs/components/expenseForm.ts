@@ -26,11 +26,6 @@ export function expenseToFormValues(expense: Expense): ExpenseFormValues {
   };
 }
 
-/** Date, catégorie et montant (zéro accepté) obligatoires ; libellé facultatif. */
-export function isExpenseFormValid(values: ExpenseFormValues): boolean {
-  return values.date !== "" && values.categoryId !== "" && parseAmount(values.amount).value !== null;
-}
-
 export function toExpenseInput(values: ExpenseFormValues): ExpenseInput {
   return {
     date: values.date,

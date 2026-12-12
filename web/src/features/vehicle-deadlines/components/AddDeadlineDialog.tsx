@@ -1,16 +1,10 @@
-import {
-  Alert,
-  Button,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  MenuItem,
-  TextField,
-} from "@mui/material";
-import { useState, type FormEvent } from "react";
+import { MenuItem, TextField } from "@mui/material";
+import { useState } from "react";
+import FormDialog from "../../../shared/components/FormDialog";
+import FrenchDateField from "../../../shared/components/FrenchDateField";
+import useFormErrors from "../../../shared/hooks/useFormErrors";
 import type { DeadlineType } from "../../deadline-types/types/deadlineType";
-import { todayLocalIso } from "../../mileage/types/date";
+import { futureDateError, todayLocalIso } from "../../mileage/types/date";
 import type { VehicleDeadlineInput } from "../types/vehicleDeadline";
 
 interface AddDeadlineDialogProps {
@@ -25,6 +19,9 @@ const toInt = (value: string): number | null => (value.trim() === "" ? null : Nu
 const toStr = (value: number | null): string => (value === null ? "" : String(value));
 const toDate = (value: string): string | null => (value === "" ? null : value);
 
+const intervalProps = { min: 1, step: 1, inputMode: "numeric" } as const;
+const kmProps = { min: 0, step: 1, inputMode: "numeric" } as const;
+
 export default function AddDeadlineDialog({ types, submitting, error, onSubmit, onClose }: AddDeadlineDialogProps) {
   const [typeId, setTypeId] = useState("");
   const [months, setMonths] = useState("");
@@ -33,19 +30,25 @@ export default function AddDeadlineDialog({ types, submitting, error, onSubmit, 
   const [lastKm, setLastKm] = useState("");
   const [dueDate, setDueDate] = useState("");
   const [dueKm, setDueKm] = useState("");
+  const { validate, clear, fieldProps } = useFormErrors<"typeId" | "lastDate">();
 
   // Périodicité vide des deux côtés = échéance ponctuelle.
   const oneOff = months.trim() === "" && km.trim() === "";
 
   const chooseType = (id: string) => {
     setTypeId(id);
+    clear("typeId");
     const type = types.find((t) => t.id === id);
     setMonths(toStr(type?.defaultIntervalMonths ?? null));
     setKm(toStr(type?.defaultIntervalKm ?? null));
   };
 
-  const handleSubmit = (e: FormEvent) => {
-    e.preventDefault();
+  const handleSubmit = () => {
+    const valid = validate({
+      typeId: typeId === "" && "Choisissez un type d'échéance",
+      lastDate: !oneOff && futureDateError(lastDate),
+    });
+    if (!valid) return;
     onSubmit({
       deadlineTypeId: typeId,
       intervalMonths: toInt(months),
@@ -57,104 +60,88 @@ export default function AddDeadlineDialog({ types, submitting, error, onSubmit, 
     });
   };
 
-  const intervalProps = { min: 1, step: 1 };
-  const kmProps = { min: 0, step: 1 };
-
   return (
-    <Dialog open onClose={onClose} fullWidth maxWidth="xs">
-      <form onSubmit={handleSubmit}>
-        <DialogTitle>Ajouter une échéance</DialogTitle>
-        <DialogContent>
-          {error && (
-            <Alert severity="error" sx={{ marginBottom: 2 }}>
-              {error}
-            </Alert>
-          )}
+    <FormDialog
+      title="Ajouter une échéance"
+      submitLabel="Ajouter"
+      maxWidth="xs"
+      submitting={submitting}
+      error={error}
+      onSubmit={handleSubmit}
+      onClose={onClose}
+    >
+      <TextField
+        select
+        required
+        fullWidth
+        margin="dense"
+        label="Type d'échéance"
+        value={typeId}
+        onChange={(e) => chooseType(e.target.value)}
+        {...fieldProps("typeId")}
+      >
+        {types.map((t) => (
+          <MenuItem key={t.id} value={t.id}>
+            {t.name}
+          </MenuItem>
+        ))}
+      </TextField>
+      <TextField
+        label="Périodicité (mois)"
+        type="number"
+        fullWidth
+        margin="dense"
+        value={months}
+        slotProps={{ htmlInput: intervalProps }}
+        onChange={(e) => setMonths(e.target.value)}
+      />
+      <TextField
+        label="Périodicité (km)"
+        type="number"
+        fullWidth
+        margin="dense"
+        value={km}
+        helperText="Aucune périodicité : échéance ponctuelle"
+        slotProps={{ htmlInput: intervalProps }}
+        onChange={(e) => setKm(e.target.value)}
+      />
+      {oneOff ? (
+        <>
+          <FrenchDateField layout="form" label="Date d'échéance" value={dueDate} onChange={setDueDate} />
           <TextField
-            select
-            required
-            fullWidth
-            margin="dense"
-            label="Type d'échéance"
-            value={typeId}
-            onChange={(e) => chooseType(e.target.value)}
-          >
-            {types.map((t) => (
-              <MenuItem key={t.id} value={t.id}>
-                {t.name}
-              </MenuItem>
-            ))}
-          </TextField>
-          <TextField
-            label="Périodicité (mois)"
+            label="Km d'échéance"
             type="number"
             fullWidth
             margin="dense"
-            value={months}
-            slotProps={{ htmlInput: intervalProps }}
-            onChange={(e) => setMonths(e.target.value)}
+            value={dueKm}
+            slotProps={{ htmlInput: kmProps }}
+            onChange={(e) => setDueKm(e.target.value)}
+          />
+        </>
+      ) : (
+        <>
+          <FrenchDateField
+            layout="form"
+            label="Dernière réalisation (date)"
+            maxDate={todayLocalIso()}
+            value={lastDate}
+            onChange={(value) => {
+              setLastDate(value);
+              clear("lastDate");
+            }}
+            {...fieldProps("lastDate")}
           />
           <TextField
-            label="Périodicité (km)"
+            label="Dernière réalisation (km)"
             type="number"
             fullWidth
             margin="dense"
-            value={km}
-            helperText="Aucune périodicité : échéance ponctuelle"
-            slotProps={{ htmlInput: intervalProps }}
-            onChange={(e) => setKm(e.target.value)}
+            value={lastKm}
+            slotProps={{ htmlInput: kmProps }}
+            onChange={(e) => setLastKm(e.target.value)}
           />
-          {oneOff ? (
-            <>
-              <TextField
-                label="Date d'échéance"
-                type="date"
-                fullWidth
-                margin="dense"
-                value={dueDate}
-                slotProps={{ inputLabel: { shrink: true } }}
-                onChange={(e) => setDueDate(e.target.value)}
-              />
-              <TextField
-                label="Km d'échéance"
-                type="number"
-                fullWidth
-                margin="dense"
-                value={dueKm}
-                slotProps={{ htmlInput: kmProps }}
-                onChange={(e) => setDueKm(e.target.value)}
-              />
-            </>
-          ) : (
-            <>
-              <TextField
-                label="Dernière réalisation (date)"
-                type="date"
-                fullWidth
-                margin="dense"
-                value={lastDate}
-                slotProps={{ inputLabel: { shrink: true }, htmlInput: { max: todayLocalIso() } }}
-                onChange={(e) => setLastDate(e.target.value)}
-              />
-              <TextField
-                label="Dernière réalisation (km)"
-                type="number"
-                fullWidth
-                margin="dense"
-                value={lastKm}
-                slotProps={{ htmlInput: kmProps }}
-                onChange={(e) => setLastKm(e.target.value)}
-              />
-            </>
-          )}
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={onClose}>Annuler</Button>
-          <Button type="submit" variant="contained" disabled={submitting || typeId === ""}>
-            Ajouter
-          </Button>
-        </DialogActions>
-      </form>
-    </Dialog>
+        </>
+      )}
+    </FormDialog>
   );
 }

@@ -27,17 +27,6 @@ export function isValidDuration(text: string): boolean {
   return /^\d+$/.test(text.trim()) && Number(text) >= 1;
 }
 
-/** Formulaire complet et valide ? Tous les champs sont obligatoires. */
-export function isLoanFormValid(values: LoanFormValues): boolean {
-  return (
-    values.lender.trim() !== "" &&
-    parseAmount(values.borrowedAmount).value !== null &&
-    parseAmount(values.monthlyPayment).value !== null &&
-    values.startDate !== "" &&
-    isValidDuration(values.durationMonths)
-  );
-}
-
 export function toLoanInput(values: LoanFormValues): LoanInput {
   return {
     lender: values.lender.trim(),

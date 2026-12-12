@@ -17,6 +17,8 @@ interface CompanySelectProps {
   error?: boolean;
   helperText?: string;
   autoFocus?: boolean;
+  /** Nom du champ, pour que la validation du formulaire puisse lui donner le focus. */
+  name?: string;
   /** Propose aussi les sociétés désactivées, suffixées « (désactivée) » (filtres de consultation). */
   includeInactive?: boolean;
   size?: "small" | "medium";
@@ -26,7 +28,7 @@ interface CompanySelectProps {
 
 /** Sélecteur de société : sociétés actives uniquement, plus la société actuelle si elle est inactive. */
 export default function CompanySelect(props: CompanySelectProps) {
-  const { label, value, onChange, emptyLabel, allowEmpty = true, current, required, error, helperText, autoFocus, includeInactive = false, size, excludeId } = props;
+  const { label, value, onChange, emptyLabel, allowEmpty = true, current, required, error, helperText, autoFocus, name, includeInactive = false, size, excludeId } = props;
   const companies = useCompanies(includeInactive);
 
   const options = (companies.data ?? []).filter((c) => c.id !== excludeId);
@@ -40,6 +42,7 @@ export default function CompanySelect(props: CompanySelectProps) {
       fullWidth
       size={size}
       label={label}
+      name={name}
       required={required}
       error={error}
       helperText={helperText}
