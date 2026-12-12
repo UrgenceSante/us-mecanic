@@ -4,9 +4,7 @@ import type { VehicleType } from "../types/vehicleType";
 const BASE = "api/vehicle-types";
 
 export async function listVehicleTypes(includeInactive: boolean): Promise<VehicleType[]> {
-  const { data } = await apiClient.get<VehicleType[]>(BASE, {
-    params: { includeInactive },
-  });
+  const { data } = await apiClient.get<VehicleType[]>(BASE, { params: { includeInactive } });
   return data;
 }
 

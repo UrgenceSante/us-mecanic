@@ -33,11 +33,18 @@ export default function CompanyCards({ companies, deactivating, onRename, onDeac
                 <EditIcon />
               </IconButton>
               {company.isActive && (
-                <IconButton sx={touchTarget} aria-label={`Désactiver ${company.name}`} disabled={deactivating} onClick={() => onDeactivate(company)}>
+                <IconButton
+                  sx={touchTarget}
+                  aria-label={`Désactiver ${company.name}`}
+                  disabled={deactivating}
+                  onClick={() => onDeactivate(company)}
+                >
                   <BlockIcon />
                 </IconButton>
               )}
-              {!company.isActive && <ReactivateButton touch name={company.name} disabled={reactivating} onClick={() => onReactivate(company)} />}
+              {!company.isActive && (
+                <ReactivateButton touch name={company.name} disabled={reactivating} onClick={() => onReactivate(company)} />
+              )}
             </Stack>
           </Stack>
         </ListCard>

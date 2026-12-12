@@ -42,7 +42,9 @@ export default function DocumentCategoryCards({ categories, deactivating, onRena
                   <BlockIcon />
                 </IconButton>
               )}
-              {!category.isActive && <ReactivateButton touch name={category.name} disabled={reactivating} onClick={() => onReactivate(category)} />}
+              {!category.isActive && (
+                <ReactivateButton touch name={category.name} disabled={reactivating} onClick={() => onReactivate(category)} />
+              )}
             </Stack>
           </Stack>
         </ListCard>

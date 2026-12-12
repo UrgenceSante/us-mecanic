@@ -1,9 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   createDocumentCategory,
-  deactivateDocumentCategory,
+  deactivateDocumentCategory, reactivateDocumentCategory,
   listDocumentCategories,
-  reactivateDocumentCategory,
   renameDocumentCategory,
 } from "./documentCategoriesApi";
 
@@ -26,10 +25,7 @@ function useInvalidateDocumentCategories() {
 
 export function useCreateDocumentCategory() {
   const onSuccess = useInvalidateDocumentCategories();
-  return useMutation({
-    mutationFn: (name: string) => createDocumentCategory(name),
-    onSuccess,
-  });
+  return useMutation({ mutationFn: (name: string) => createDocumentCategory(name), onSuccess });
 }
 
 export function useRenameDocumentCategory() {
@@ -42,16 +38,10 @@ export function useRenameDocumentCategory() {
 
 export function useDeactivateDocumentCategory() {
   const onSuccess = useInvalidateDocumentCategories();
-  return useMutation({
-    mutationFn: (id: string) => deactivateDocumentCategory(id),
-    onSuccess,
-  });
+  return useMutation({ mutationFn: (id: string) => deactivateDocumentCategory(id), onSuccess });
 }
 
 export function useReactivateDocumentCategory() {
   const onSuccess = useInvalidateDocumentCategories();
-  return useMutation({
-    mutationFn: (id: string) => reactivateDocumentCategory(id),
-    onSuccess,
-  });
+  return useMutation({ mutationFn: (id: string) => reactivateDocumentCategory(id), onSuccess });
 }

@@ -23,13 +23,7 @@ function mockMatchMedia(matches: boolean) {
 const deadlines = [
   {
     id: "d1",
-    vehicle: {
-      id: "v1",
-      licensePlate: "AB-123-CD",
-      internalNumber: "12",
-      typeId: null,
-      typeName: null,
-    },
+    vehicle: { id: "v1", licensePlate: "AB-123-CD", internalNumber: "12", typeId: null, typeName: null },
     deadlineType: { id: "t1", name: "Contrôle technique" },
     status: "Overdue" as const,
     dueDate: "2026-03-04",
@@ -40,14 +34,7 @@ const deadlines = [
 
 const problems = [
   {
-    problem: {
-      id: "p1",
-      vehicleId: "v1",
-      date: "2026-03-04",
-      description: "Freins HS",
-      status: "Analyzed",
-      actions: [],
-    },
+    problem: { id: "p1", vehicleId: "v1", date: "2026-03-04", description: "Freins HS", status: "Analyzed", actions: [] },
     vehicle: { id: "v1", licensePlate: "AB-123-CD" },
     nature: { id: "n1", name: "Mécanique" },
     blockingLevel: "Immobilizing",
@@ -63,10 +50,7 @@ const vehicles = [
     status: "Active",
     currentMileage: 85000,
     owner: { id: "c1", name: "Société Nord", isActive: true },
-    currentUser: {
-      company: { id: "c1", name: "Société Nord", isActive: true },
-      source: "Owner",
-    },
+    currentUser: { company: { id: "c1", name: "Société Nord", isActive: true }, source: "Owner" },
   },
 ] as unknown as Vehicle[];
 
@@ -134,7 +118,15 @@ describe("repli en cartes sur mobile", () => {
   it("actions d'un problème : boutons Modifier / Clôturer", () => {
     const onEdit = vi.fn();
     const onClose = vi.fn();
-    render(<ProblemActionCards actions={[action]} name={(kind) => kind} interventionLabel={() => "-"} onEdit={onEdit} onClose={onClose} />);
+    render(
+      <ProblemActionCards
+        actions={[action]}
+        name={(kind) => kind}
+        interventionLabel={() => "-"}
+        onEdit={onEdit}
+        onClose={onClose}
+      />,
+    );
     fireEvent.click(screen.getByRole("button", { name: "Modifier" }));
     fireEvent.click(screen.getByRole("button", { name: "Clôturer" }));
     expect(onEdit).toHaveBeenCalledWith(action);
@@ -203,7 +195,9 @@ describe("repli en cartes sur mobile", () => {
       isActive: true,
     };
     const onEdit = vi.fn();
-    render(<DeadlineTypeCards types={[type]} deactivating={false} onEdit={onEdit} onAssign={vi.fn()} onDeactivate={vi.fn()} onReactivate={vi.fn()} />);
+    render(
+      <DeadlineTypeCards types={[type]} deactivating={false} onEdit={onEdit} onAssign={vi.fn()} onDeactivate={vi.fn()} reactivating={false} onReactivate={vi.fn()} />,
+    );
     expect(screen.getByText("12 mois")).toBeInTheDocument();
     expect(screen.queryByText(/Seuils/)).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Modifier Agrément ARS" }));

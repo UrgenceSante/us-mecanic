@@ -22,7 +22,7 @@ import ReactivateButton from "../../../shared/components/ReactivateButton";
 import ReactivateDialog from "../../../shared/components/ReactivateDialog";
 import ErrorHandler from "../../../components/Utils/Error/ErrorHandler";
 import useNotifSnack from "../../../hooks/useNotifSnack";
-import { useCreateGarage, useDeactivateGarage, useGarages, useReactivateGarage, useRenameGarage } from "../api/garageQueries";
+import { useCreateGarage, useDeactivateGarage, useReactivateGarage, useGarages, useRenameGarage } from "../api/garageQueries";
 import { garageErrorMessage } from "../api/garageErrors";
 import GarageNameDialog from "../components/GarageNameDialog";
 import type { Garage } from "../types/garage";
@@ -121,7 +121,9 @@ export default function GaragesPage() {
                         </IconButton>
                       </Tooltip>
                     )}
-                    {!garage.isActive && <ReactivateButton name={garage.name} disabled={reactivate.isPending} onClick={() => setToReactivate(garage)} />}
+                    {!garage.isActive && (
+                      <ReactivateButton name={garage.name} disabled={reactivate.isPending} onClick={() => setToReactivate(garage)} />
+                    )}
                   </TableCell>
                 </TableRow>
               ))}

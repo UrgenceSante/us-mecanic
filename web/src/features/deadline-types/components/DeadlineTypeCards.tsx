@@ -14,13 +14,14 @@ interface Props {
   onEdit: (type: DeadlineType) => void;
   onAssign: (type: DeadlineType) => void;
   onDeactivate: (type: DeadlineType) => void;
+  reactivating: boolean;
   onReactivate: (type: DeadlineType) => void;
 }
 
 const touchTarget = { width: 44, height: 44 };
 
 /** Rendu mobile : un type d'échéance par carte. Les seuils globaux ne sont pas répétés. */
-export default function DeadlineTypeCards({ types, deactivating, onEdit, onAssign, onDeactivate, onReactivate }: Props) {
+export default function DeadlineTypeCards({ types, deactivating, onEdit, onAssign, onDeactivate, reactivating, onReactivate }: Props) {
   return (
     <Stack gap={1} padding={1}>
       <Stack gap={1} role="list" aria-label="Types d'échéance">
@@ -60,7 +61,9 @@ export default function DeadlineTypeCards({ types, deactivating, onEdit, onAssig
                       <BlockIcon />
                     </IconButton>
                   )}
-                  {!type.isActive && <ReactivateButton touch name={type.name} onClick={() => onReactivate(type)} />}
+                  {!type.isActive && (
+                    <ReactivateButton touch name={type.name} disabled={reactivating} onClick={() => onReactivate(type)} />
+                  )}
                 </Stack>
               </Stack>
             </ListCard>

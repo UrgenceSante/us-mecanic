@@ -1,4 +1,16 @@
-import { Box, Button, IconButton, Paper, Stack, Table, TableBody, TableCell, TableHead, TableRow, Tooltip } from "@mui/material";
+import {
+  Box,
+  Button,
+  IconButton,
+  Paper,
+  Stack,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableRow,
+  Tooltip,
+} from "@mui/material";
 import ActiveStatusChip from "../../../shared/components/ActiveStatusChip";
 import AddIcon from "@mui/icons-material/Add";
 import BlockIcon from "@mui/icons-material/Block";
@@ -103,12 +115,18 @@ export default function ReferenceAdminPanel({ config }: { config: ProblemReferen
                     </Tooltip>
                     {item.isActive && (
                       <Tooltip title="Désactiver">
-                        <IconButton aria-label={`Désactiver ${item.name}`} disabled={deactivate.isPending} onClick={() => setToDeactivate(item)}>
+                        <IconButton
+                          aria-label={`Désactiver ${item.name}`}
+                          disabled={deactivate.isPending}
+                          onClick={() => setToDeactivate(item)}
+                        >
                           <BlockIcon />
                         </IconButton>
                       </Tooltip>
                     )}
-                    {!item.isActive && <ReactivateButton name={item.name} disabled={reactivate.isPending} onClick={() => setToReactivate(item)} />}
+                    {!item.isActive && (
+                      <ReactivateButton name={item.name} disabled={reactivate.isPending} onClick={() => setToReactivate(item)} />
+                    )}
                   </TableCell>
                 </TableRow>
               ))}

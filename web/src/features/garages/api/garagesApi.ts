@@ -4,9 +4,7 @@ import type { Garage } from "../types/garage";
 const BASE = "api/garages";
 
 export async function listGarages(includeInactive: boolean): Promise<Garage[]> {
-  const { data } = await apiClient.get<Garage[]>(BASE, {
-    params: { includeInactive },
-  });
+  const { data } = await apiClient.get<Garage[]>(BASE, { params: { includeInactive } });
   return data;
 }
 

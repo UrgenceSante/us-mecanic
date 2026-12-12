@@ -3,15 +3,15 @@ import type { ProblemReferenceKind } from "../types/problemReference";
 import { problemReferenceConfig } from "./referenceConfigs";
 import {
   createProblemReference,
-  deactivateProblemReference,
+  deactivateProblemReference, reactivateProblemReference,
   listProblemReferences,
-  reactivateProblemReference,
   renameProblemReference,
 } from "./problemReferencesApi";
 
 export const problemReferenceKeys = {
   all: (kind: ProblemReferenceKind) => ["problem-references", kind] as const,
-  list: (kind: ProblemReferenceKind, includeInactive: boolean) => ["problem-references", kind, "list", { includeInactive }] as const,
+  list: (kind: ProblemReferenceKind, includeInactive: boolean) =>
+    ["problem-references", kind, "list", { includeInactive }] as const,
 };
 
 export function useProblemReferences(kind: ProblemReferenceKind, includeInactive = false) {
@@ -30,10 +30,7 @@ function useInvalidate(kind: ProblemReferenceKind) {
 export function useCreateProblemReference(kind: ProblemReferenceKind) {
   const { route } = problemReferenceConfig(kind);
   const onSuccess = useInvalidate(kind);
-  return useMutation({
-    mutationFn: (name: string) => createProblemReference(route, name),
-    onSuccess,
-  });
+  return useMutation({ mutationFn: (name: string) => createProblemReference(route, name), onSuccess });
 }
 
 export function useRenameProblemReference(kind: ProblemReferenceKind) {
@@ -48,17 +45,11 @@ export function useRenameProblemReference(kind: ProblemReferenceKind) {
 export function useDeactivateProblemReference(kind: ProblemReferenceKind) {
   const { route } = problemReferenceConfig(kind);
   const onSuccess = useInvalidate(kind);
-  return useMutation({
-    mutationFn: (id: string) => deactivateProblemReference(route, id),
-    onSuccess,
-  });
+  return useMutation({ mutationFn: (id: string) => deactivateProblemReference(route, id), onSuccess });
 }
 
 export function useReactivateProblemReference(kind: ProblemReferenceKind) {
   const { route } = problemReferenceConfig(kind);
   const onSuccess = useInvalidate(kind);
-  return useMutation({
-    mutationFn: (id: string) => reactivateProblemReference(route, id),
-    onSuccess,
-  });
+  return useMutation({ mutationFn: (id: string) => reactivateProblemReference(route, id), onSuccess });
 }

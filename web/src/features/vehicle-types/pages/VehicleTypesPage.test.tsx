@@ -16,9 +16,7 @@ vi.mock("../../../hooks/useNotifSnack", () => ({
 }));
 
 function renderPage() {
-  const client = new QueryClient({
-    defaultOptions: { queries: { retry: false } },
-  });
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
     <QueryClientProvider client={client}>
       <VehicleTypesPage />
@@ -46,18 +44,12 @@ describe("VehicleTypesPage", () => {
   });
 
   it("crée un type", async () => {
-    api.createVehicleType.mockResolvedValue({
-      id: "t3",
-      name: "VSL",
-      isActive: true,
-    });
+    api.createVehicleType.mockResolvedValue({ id: "t3", name: "VSL", isActive: true });
     renderPage();
     await screen.findByText("Ambulance");
 
     fireEvent.click(screen.getByRole("button", { name: "Ajouter" }));
-    fireEvent.change(screen.getByLabelText(/Nom/), {
-      target: { value: " VSL " },
-    });
+    fireEvent.change(screen.getByLabelText(/Nom/), { target: { value: " VSL " } });
     fireEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
 
     await waitFor(() => expect(api.createVehicleType).toHaveBeenCalledWith("VSL"));
@@ -66,18 +58,13 @@ describe("VehicleTypesPage", () => {
   it("renomme un type et affiche l'erreur métier en français", async () => {
     api.renameVehicleType.mockRejectedValue({
       isAxiosError: true,
-      response: {
-        status: 409,
-        data: { title: "Conflict", code: "vehicle_type.name_already_exists" },
-      },
+      response: { status: 409, data: { title: "Conflict", code: "vehicle_type.name_already_exists" } },
     });
     renderPage();
     await screen.findByText("Ambulance");
 
     fireEvent.click(screen.getByRole("button", { name: "Renommer Ambulance" }));
-    fireEvent.change(screen.getByLabelText(/Nom/), {
-      target: { value: "VSL" },
-    });
+    fireEvent.change(screen.getByLabelText(/Nom/), { target: { value: "VSL" } });
     fireEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
 
     expect(await screen.findByText("Un type portant ce nom existe déjà.")).toBeInTheDocument();
@@ -85,11 +72,7 @@ describe("VehicleTypesPage", () => {
   });
 
   it("désactive un type", async () => {
-    api.deactivateVehicleType.mockResolvedValue({
-      id: "t1",
-      name: "Ambulance",
-      isActive: false,
-    });
+    api.deactivateVehicleType.mockResolvedValue({ id: "t1", name: "Ambulance", isActive: false });
     renderPage();
     await screen.findByText("Ambulance");
 
@@ -101,11 +84,7 @@ describe("VehicleTypesPage", () => {
   });
 
   it("réactive une valeur désactivée après confirmation", async () => {
-    api.reactivateVehicleType.mockResolvedValue({
-      id: "t2",
-      name: "Sang",
-      isActive: true,
-    });
+    api.reactivateVehicleType.mockResolvedValue({ id: "t2", name: "Sang", isActive: true });
     renderPage();
     await screen.findByText("Sang");
 

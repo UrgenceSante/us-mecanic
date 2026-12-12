@@ -49,6 +49,6 @@ internal static class ProblemReferenceEndpoints
 
         group.MapPost("/{id:guid}/reactivate", async (Guid id, ReactivateProblemReference<T> useCase, CancellationToken ct) =>
                 (await useCase.ExecuteAsync(id, ct)).ToOk())
-            .WithSummary($"Réactive une valeur du référentiel « {tag} »");
+            .WithSummary($"Réactive une valeur du référentiel « {tag} » (idempotent : sans effet si déjà active)");
     }
 }

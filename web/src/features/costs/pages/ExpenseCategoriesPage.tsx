@@ -1,6 +1,19 @@
 import PageTitle from "../../../shared/components/PageTitle";
 import ActiveStatusChip from "../../../shared/components/ActiveStatusChip";
-import { Alert, Button, CircularProgress, IconButton, Paper, Stack, Table, TableBody, TableCell, TableHead, TableRow, Tooltip } from "@mui/material";
+import {
+  Alert,
+  Button,
+  CircularProgress,
+  IconButton,
+  Paper,
+  Stack,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableRow,
+  Tooltip,
+} from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
 import BlockIcon from "@mui/icons-material/Block";
 import EditIcon from "@mui/icons-material/Edit";
@@ -77,7 +90,9 @@ export default function ExpenseCategoriesPage() {
           Ajouter
         </Button>
       </Stack>
-      <Alert severity="info">Une catégorie désactivée n'est plus proposée à la saisie mais reste affichée sur les dépenses existantes.</Alert>
+      <Alert severity="info">
+        Une catégorie désactivée n'est plus proposée à la saisie mais reste affichée sur les dépenses existantes.
+      </Alert>
 
       {categories.isPending && <CircularProgress aria-label="Chargement" sx={{ alignSelf: "center" }} />}
       {categories.isError && <Alert severity="error">{expenseCategoryErrorMessage(categories.error)}</Alert>}
@@ -106,12 +121,17 @@ export default function ExpenseCategoriesPage() {
                     </Tooltip>
                     {category.isActive && (
                       <Tooltip title="Désactiver">
-                        <IconButton aria-label={`Désactiver ${category.name}`} onClick={() => setDeactivating(category)}>
+                        <IconButton
+                          aria-label={`Désactiver ${category.name}`}
+                          onClick={() => setDeactivating(category)}
+                        >
                           <BlockIcon />
                         </IconButton>
                       </Tooltip>
                     )}
-                    {!category.isActive && <ReactivateButton name={category.name} disabled={reactivate.isPending} onClick={() => setToReactivate(category)} />}
+                    {!category.isActive && (
+                      <ReactivateButton name={category.name} disabled={reactivate.isPending} onClick={() => setToReactivate(category)} />
+                    )}
                   </TableCell>
                 </TableRow>
               ))}

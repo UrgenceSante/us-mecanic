@@ -4,9 +4,7 @@ import type { Company } from "../types/company";
 const BASE = "api/companies";
 
 export async function listCompanies(includeInactive: boolean): Promise<Company[]> {
-  const { data } = await apiClient.get<Company[]>(BASE, {
-    params: { includeInactive },
-  });
+  const { data } = await apiClient.get<Company[]>(BASE, { params: { includeInactive } });
   return data;
 }
 

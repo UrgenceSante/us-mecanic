@@ -1,12 +1,25 @@
-import { Alert, CircularProgress, Button, IconButton, Paper, Stack, Table, TableBody, TableCell, TableHead, TableRow, Tooltip } from "@mui/material";
+import {
+  Alert,
+  CircularProgress,
+  Button,
+  IconButton,
+  Paper,
+  Stack,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableRow,
+  Tooltip,
+} from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
 import BlockIcon from "@mui/icons-material/Block";
 import EditIcon from "@mui/icons-material/Edit";
 import { useState } from "react";
+import ActiveStatusChip from "../../../shared/components/ActiveStatusChip";
 import DeactivateDialog from "../../../shared/components/DeactivateDialog";
 import ReactivateButton from "../../../shared/components/ReactivateButton";
 import ReactivateDialog from "../../../shared/components/ReactivateDialog";
-import ActiveStatusChip from "../../../shared/components/ActiveStatusChip";
 import ErrorHandler from "../../../components/Utils/Error/ErrorHandler";
 import PageTitle from "../../../shared/components/PageTitle";
 import useBelow from "../../../shared/hooks/useBelow";
@@ -116,12 +129,18 @@ export default function CompaniesPage() {
                     </Tooltip>
                     {company.isActive && (
                       <Tooltip title="Désactiver">
-                        <IconButton aria-label={`Désactiver ${company.name}`} disabled={deactivate.isPending} onClick={() => setToDeactivate(company)}>
+                        <IconButton
+                          aria-label={`Désactiver ${company.name}`}
+                          disabled={deactivate.isPending}
+                          onClick={() => setToDeactivate(company)}
+                        >
                           <BlockIcon />
                         </IconButton>
                       </Tooltip>
                     )}
-                    {!company.isActive && <ReactivateButton name={company.name} disabled={reactivate.isPending} onClick={() => setToReactivate(company)} />}
+                    {!company.isActive && (
+                      <ReactivateButton name={company.name} disabled={reactivate.isPending} onClick={() => setToReactivate(company)} />
+                    )}
                   </TableCell>
                 </TableRow>
               ))}

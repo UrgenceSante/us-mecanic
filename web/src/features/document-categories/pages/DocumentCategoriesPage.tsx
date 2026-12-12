@@ -1,4 +1,17 @@
-import { Alert, CircularProgress, Button, IconButton, Paper, Stack, Table, TableBody, TableCell, TableHead, TableRow, Tooltip } from "@mui/material";
+import {
+  Alert,
+  CircularProgress,
+  Button,
+  IconButton,
+  Paper,
+  Stack,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableRow,
+  Tooltip,
+} from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
 import BlockIcon from "@mui/icons-material/Block";
 import EditIcon from "@mui/icons-material/Edit";
@@ -78,7 +91,9 @@ export default function DocumentCategoriesPage() {
           Ajouter
         </Button>
       </Stack>
-      <Alert severity="info">Une catégorie désactivée n'est plus proposée à l'ajout d'un document, mais reste affichée sur les documents déjà classés.</Alert>
+      <Alert severity="info">
+        Une catégorie désactivée n'est plus proposée à l'ajout d'un document, mais reste affichée sur les documents déjà classés.
+      </Alert>
 
       {categories.isError ? (
         <ErrorHandler error={categories.error} />
@@ -120,12 +135,18 @@ export default function DocumentCategoriesPage() {
                     </Tooltip>
                     {category.isActive && (
                       <Tooltip title="Désactiver">
-                        <IconButton aria-label={`Désactiver ${category.name}`} disabled={deactivate.isPending} onClick={() => setToDeactivate(category)}>
+                        <IconButton
+                          aria-label={`Désactiver ${category.name}`}
+                          disabled={deactivate.isPending}
+                          onClick={() => setToDeactivate(category)}
+                        >
                           <BlockIcon />
                         </IconButton>
                       </Tooltip>
                     )}
-                    {!category.isActive && <ReactivateButton name={category.name} disabled={reactivate.isPending} onClick={() => setToReactivate(category)} />}
+                    {!category.isActive && (
+                      <ReactivateButton name={category.name} disabled={reactivate.isPending} onClick={() => setToReactivate(category)} />
+                    )}
                   </TableCell>
                 </TableRow>
               ))}

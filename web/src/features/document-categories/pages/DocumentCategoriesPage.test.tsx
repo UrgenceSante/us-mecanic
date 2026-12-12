@@ -16,9 +16,7 @@ vi.mock("../../../hooks/useNotifSnack", () => ({
 }));
 
 function renderPage() {
-  const client = new QueryClient({
-    defaultOptions: { queries: { retry: false } },
-  });
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
     <QueryClientProvider client={client}>
       <DocumentCategoriesPage />
@@ -76,18 +74,12 @@ describe("DocumentCategoriesPage", () => {
   });
 
   it("crée une catégorie", async () => {
-    api.createDocumentCategory.mockResolvedValue({
-      id: "c3",
-      name: "Photo",
-      isActive: true,
-    });
+    api.createDocumentCategory.mockResolvedValue({ id: "c3", name: "Photo", isActive: true });
     renderPage();
     await screen.findByText("Carte grise");
 
     fireEvent.click(screen.getByRole("button", { name: "Ajouter" }));
-    fireEvent.change(screen.getByLabelText(/Nom/), {
-      target: { value: " Photo " },
-    });
+    fireEvent.change(screen.getByLabelText(/Nom/), { target: { value: " Photo " } });
     fireEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
 
     await waitFor(() => expect(api.createDocumentCategory).toHaveBeenCalledWith("Photo"));
@@ -96,21 +88,13 @@ describe("DocumentCategoriesPage", () => {
   it("renomme une catégorie et affiche le doublon en français sous le champ", async () => {
     api.renameDocumentCategory.mockRejectedValue({
       isAxiosError: true,
-      response: {
-        status: 409,
-        data: {
-          title: "Conflict",
-          code: "document_category.name_already_exists",
-        },
-      },
+      response: { status: 409, data: { title: "Conflict", code: "document_category.name_already_exists" } },
     });
     renderPage();
     await screen.findByText("Carte grise");
 
     fireEvent.click(screen.getByRole("button", { name: "Renommer Carte grise" }));
-    fireEvent.change(screen.getByLabelText(/Nom/), {
-      target: { value: "Photo" },
-    });
+    fireEvent.change(screen.getByLabelText(/Nom/), { target: { value: "Photo" } });
     fireEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
 
     expect(await screen.findByText("Une catégorie porte déjà ce nom.")).toBeInTheDocument();
@@ -118,11 +102,7 @@ describe("DocumentCategoriesPage", () => {
   });
 
   it("désactive une catégorie", async () => {
-    api.deactivateDocumentCategory.mockResolvedValue({
-      id: "c1",
-      name: "Carte grise",
-      isActive: false,
-    });
+    api.deactivateDocumentCategory.mockResolvedValue({ id: "c1", name: "Carte grise", isActive: false });
     renderPage();
     await screen.findByText("Carte grise");
 
@@ -151,11 +131,7 @@ describe("DocumentCategoriesPage", () => {
   });
 
   it("réactive une valeur désactivée après confirmation", async () => {
-    api.reactivateDocumentCategory.mockResolvedValue({
-      id: "c2",
-      name: "Ancienne catégorie",
-      isActive: true,
-    });
+    api.reactivateDocumentCategory.mockResolvedValue({ id: "c2", name: "Ancienne catégorie", isActive: true });
     renderPage();
     await screen.findByText("Ancienne catégorie");
 

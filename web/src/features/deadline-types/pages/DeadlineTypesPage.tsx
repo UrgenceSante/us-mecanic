@@ -21,6 +21,7 @@ import { useState } from "react";
 import DeactivateDialog from "../../../shared/components/DeactivateDialog";
 import ReactivateButton from "../../../shared/components/ReactivateButton";
 import ReactivateDeadlineTypeDialog from "../components/ReactivateDeadlineTypeDialog";
+import useDeadlineTypeReactivation from "../hooks/useDeadlineTypeReactivation";
 import useBelow from "../../../shared/hooks/useBelow";
 import ErrorHandler from "../../../components/Utils/Error/ErrorHandler";
 import useNotifSnack from "../../../hooks/useNotifSnack";
@@ -46,7 +47,7 @@ export default function DeadlineTypesPage() {
   const compact = useBelow("sm");
   const [editing, setEditing] = useState<Editing>(undefined);
   const [toDeactivate, setToDeactivate] = useState<DeadlineType | undefined>(undefined);
-  const [toReactivate, setToReactivate] = useState<DeadlineType | undefined>(undefined);
+  const reactivation = useDeadlineTypeReactivation();
 
   const types = useDeadlineTypes(true);
   const create = useCreateDeadlineType();
@@ -110,7 +111,8 @@ export default function DeadlineTypesPage() {
             onEdit={setEditing}
             onAssign={setAssigning}
             onDeactivate={setToDeactivate}
-            onReactivate={setToReactivate}
+            reactivating={reactivation.pending}
+            onReactivate={reactivation.request}
           />
         </Paper>
       ) : (
@@ -161,7 +163,7 @@ export default function DeadlineTypesPage() {
                         </IconButton>
                       </Tooltip>
                     )}
-                    {!type.isActive && <ReactivateButton name={type.name} onClick={() => setToReactivate(type)} />}
+                    {!type.isActive && <ReactivateButton name={type.name} disabled={reactivation.pending} onClick={() => reactivation.request(type)} />}
                   </TableCell>
                 </TableRow>
               ))}
@@ -198,7 +200,7 @@ export default function DeadlineTypesPage() {
           onClose={() => setToDeactivate(undefined)}
         />
       )}
-      {toReactivate && <ReactivateDeadlineTypeDialog type={toReactivate} onClose={() => setToReactivate(undefined)} />}
+      <ReactivateDeadlineTypeDialog reactivation={reactivation} />
     </Stack>
   );
 }
