@@ -32,6 +32,7 @@ public class PushDeliveryTests
 
         Assert.Equal(PushSendStatus.Success, status);
         Assert.Equal(_clock.Now, subscription.LastSuccessAt);
+        Assert.Equal(2, _subscriptions.SaveCount);
         Assert.Single(_subscriptions.Saved);
     }
 

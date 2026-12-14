@@ -33,7 +33,12 @@ internal sealed partial class WebPushSender : IPushSender
         ArgumentNullException.ThrowIfNull(options);
         _logger = logger;
         _retryDelay = retryDelay;
-        _client = new PushServiceClient(httpClient);
+        _client = new PushServiceClient(httpClient) { AutoRetryAfter = false };
+        if (options.IsEnabled && string.IsNullOrWhiteSpace(options.Contact))
+        {
+            LogMissingContact();
+        }
+
         _vapid = options.IsEnabled
             ? new VapidAuthentication(options.PublicKey!.Trim(), options.PrivateKey!.Trim())
             {
@@ -76,6 +81,9 @@ internal sealed partial class WebPushSender : IPushSender
 
         return status;
     }
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Push:Contact absent : un contact générique est utilisé pour VAPID, configurez un mailto: du service.")]
+    private partial void LogMissingContact();
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Push {SubscriptionId} : abonnement expiré (code {StatusCode}).")]
     private partial void LogExpired(Guid subscriptionId, int statusCode);

@@ -95,6 +95,28 @@ public sealed class WebPushSenderTests : IDisposable
     }
 
     [Fact]
+    public async Task Un_429_avec_retry_after_n_est_pas_relance_plus_d_une_fois()
+    {
+        _handler.Enqueue(HttpStatusCode.TooManyRequests, retryAfterSeconds: 1);
+        _handler.Enqueue(HttpStatusCode.TooManyRequests, retryAfterSeconds: 1);
+
+        var status = await Sender().SendAsync(NewSubscription(), Message, CancellationToken.None);
+
+        Assert.Equal(PushSendStatus.Failed, status);
+        Assert.Equal(2, _handler.Requests.Count);
+    }
+
+    [Fact]
+    public void Sans_contact_un_avertissement_est_journalise()
+    {
+        var options = new PushOptions { PublicKey = NewOptions().PublicKey, PrivateKey = NewOptions().PrivateKey };
+
+        _ = new WebPushSender(options, _logger, _http, TimeSpan.Zero);
+
+        Assert.Contains(_logger.Lines, l => l.Contains("Push:Contact", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public async Task Une_erreur_reseau_est_relancee_une_fois()
     {
         _handler.EnqueueFailure();
@@ -141,13 +163,13 @@ public sealed class WebPushSenderTests : IDisposable
 
     private sealed class StubHandler : HttpMessageHandler
     {
-        private readonly Queue<HttpStatusCode?> _responses = new();
+        private readonly Queue<(HttpStatusCode? Code, int? RetryAfter)> _responses = new();
 
         public List<Captured> Requests { get; } = [];
 
-        public void Enqueue(HttpStatusCode code) => _responses.Enqueue(code);
+        public void Enqueue(HttpStatusCode code, int? retryAfterSeconds = null) => _responses.Enqueue((code, retryAfterSeconds));
 
-        public void EnqueueFailure() => _responses.Enqueue(null);
+        public void EnqueueFailure() => _responses.Enqueue((null, null));
 
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
@@ -155,10 +177,19 @@ public sealed class WebPushSenderTests : IDisposable
                 request.RequestUri!.ToString(),
                 request.Headers.Authorization?.ToString() ?? string.Empty,
                 string.Join(',', request.Content?.Headers.ContentEncoding ?? [])));
-            var code = _responses.Dequeue();
-            return code is null
-                ? throw new HttpRequestException("réseau indisponible")
-                : Task.FromResult(new HttpResponseMessage(code.Value));
+            var (code, retryAfter) = _responses.Dequeue();
+            if (code is null)
+            {
+                throw new HttpRequestException("réseau indisponible");
+            }
+
+            var response = new HttpResponseMessage(code.Value);
+            if (retryAfter is not null)
+            {
+                response.Headers.RetryAfter = new System.Net.Http.Headers.RetryConditionHeaderValue(TimeSpan.FromSeconds(retryAfter.Value));
+            }
+
+            return Task.FromResult(response);
         }
     }
 
