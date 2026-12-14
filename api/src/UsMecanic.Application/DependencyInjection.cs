@@ -148,6 +148,8 @@ public static class DependencyInjection
         services.AddScoped<PushDelivery>();
         services.AddScoped<IProblemAlertNotifier, ProblemAlertNotifier>();
         services.AddScoped<SendTestPush>();
+        services.AddScoped<DailyAlertCandidates>();
+        services.AddScoped<RunDailyAlerts>();
 
         return services;
     }

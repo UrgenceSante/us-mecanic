@@ -17,7 +17,7 @@ namespace UsMecanic.Infrastructure.Persistence.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.15")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -517,6 +517,30 @@ namespace UsMecanic.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("ix_mileage_readings_vehicle_id_date");
 
                     b.ToTable("mileage_readings", (string)null);
+                });
+
+            modelBuilder.Entity("UsMecanic.Domain.Notifications.DailyAlertRun", b =>
+                {
+                    b.Property<DateOnly>("BusinessDate")
+                        .HasColumnType("date")
+                        .HasColumnName("business_date");
+
+                    b.Property<int>("AlertCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("alert_count");
+
+                    b.Property<DateTimeOffset>("FinishedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("finished_at");
+
+                    b.Property<DateTimeOffset>("StartedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("started_at");
+
+                    b.HasKey("BusinessDate")
+                        .HasName("pk_daily_alert_runs");
+
+                    b.ToTable("daily_alert_runs", (string)null);
                 });
 
             modelBuilder.Entity("UsMecanic.Domain.Notifications.EmittedAlert", b =>

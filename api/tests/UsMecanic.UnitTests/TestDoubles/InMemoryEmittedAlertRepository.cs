@@ -25,4 +25,7 @@ internal sealed class InMemoryEmittedAlertRepository : IEmittedAlertRepository
         Saved.Add(alert);
         return Task.FromResult(true);
     }
+
+    public Task<int> PurgeEmittedBeforeAsync(DateTimeOffset cutoff, IReadOnlyCollection<Guid> keepObjectIds, CancellationToken cancellationToken) =>
+        Task.FromResult(Saved.RemoveAll(a => a.EmittedAt < cutoff && !keepObjectIds.Contains(a.ObjectId)));
 }

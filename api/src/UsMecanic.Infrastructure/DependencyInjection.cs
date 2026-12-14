@@ -79,6 +79,8 @@ public static class DependencyInjection
             PrivateKey = configuration[$"{PushOptions.SectionName}:PrivateKey"],
             Contact = configuration[$"{PushOptions.SectionName}:Contact"],
         });
+        services.AddScoped<IDailyAlertRunRepository, DailyAlertRunRepository>();
+        services.AddSingleton(new DailyAlertOptions { RunAt = DailyAlertOptions.ParseRunAt(configuration[$"{PushOptions.SectionName}:DailyRunAt"]) });
         services.AddSingleton<IPushSender, WebPushSender>();
         services.AddSingleton<IVehicleImportReader, CsvVehicleImportReader>();
 

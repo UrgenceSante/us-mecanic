@@ -22,4 +22,12 @@ internal sealed class EmittedAlertRepository(UsMecanicDbContext db) : IEmittedAl
             cancellationToken);
         return inserted > 0;
     }
+
+    public Task<int> PurgeEmittedBeforeAsync(DateTimeOffset cutoff, IReadOnlyCollection<Guid> keepObjectIds, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(keepObjectIds);
+
+        var keep = keepObjectIds.ToArray();
+        return db.EmittedAlerts.Where(a => a.EmittedAt < cutoff && !keep.Contains(a.ObjectId)).ExecuteDeleteAsync(cancellationToken);
+    }
 }

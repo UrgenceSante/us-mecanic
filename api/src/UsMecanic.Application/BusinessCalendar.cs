@@ -11,4 +11,7 @@ public sealed class BusinessCalendar(TimeProvider clock, TimeZoneInfo zone)
 
     /// <summary>Date du jour dans le fuseau métier.</summary>
     public DateOnly Today => DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(clock.GetUtcNow(), zone).DateTime);
+
+    /// <summary>Heure locale dans le fuseau métier.</summary>
+    public TimeOnly TimeOfDay => TimeOnly.FromDateTime(TimeZoneInfo.ConvertTime(clock.GetUtcNow(), zone).DateTime);
 }

@@ -40,6 +40,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     {
         builder.UseEnvironment("Testing");
         builder.UseSetting("ConnectionStrings:Default", _connectionString);
+        builder.UseSetting("Push:DailyRunEnabled", "false");
         builder.ConfigureTestServices(services => services
             .AddAuthentication(options =>
             {

@@ -175,3 +175,9 @@ Migrations de création de tables uniquement (pas d'accord du propriétaire requ
 - Contact VAPID : une valeur de configuration (`Push:Contact`, au format `mailto:`) renseignée par le propriétaire au déploiement.
 - Journal des alertes émises : conservé 13 mois.
 - Appareil partagé (iPad d'atelier) : l'abonnement reste celui de l'appareil quand la personne change.
+
+### Décision complémentaire (orchestrateur, #271)
+- Le dédoublonnage du traitement quotidien porte sur l'occurrence d'une échéance (identifiant, date due, km dus).
+  Une échéance réalisée ou dont la date / les km dus sont reportés est donc une nouvelle occurrence et peut
+  être de nouveau alertée. Écart assumé à la règle « pas de nouvelle alerte après report » : il va vers plus
+  d'alertes, jamais vers des doublons, et reste la solution la plus simple.
