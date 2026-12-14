@@ -13,6 +13,7 @@ import { globalFocusStyles, theme } from "./shared/theme.ts";
 import FrenchLocalizationProvider from "./shared/dates/FrenchLocalizationProvider.tsx";
 import ResponsiveSnackbarProvider from "./shared/components/ResponsiveSnackbarProvider.tsx";
 import CustomKeycloakProvider from "./Keycloak/CustomKeycloakProvider.tsx";
+import { registerServiceWorker } from "./shared/pwa/registerServiceWorker.ts";
 
 createRoot(document.getElementById("root")!).render(
   // <StrictMode>
@@ -31,3 +32,5 @@ createRoot(document.getElementById("root")!).render(
 
   // </StrictMode>
 );
+
+void registerServiceWorker();
