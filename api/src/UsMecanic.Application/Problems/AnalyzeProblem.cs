@@ -1,4 +1,5 @@
 using UsMecanic.Application.Mileage;
+using UsMecanic.Application.Notifications;
 using UsMecanic.Application.Problems.References;
 using UsMecanic.Application.Vehicles;
 using UsMecanic.Domain.Common;
@@ -19,7 +20,8 @@ public sealed class AnalyzeProblem(
     MileageVehicleGuard guard,
     IProblemReferenceRepository<ProblemNature> natures,
     IProblemReferenceRepository<ProblemElement> elements,
-    TimeProvider clock)
+    TimeProvider clock,
+    IProblemAlertNotifier alerts)
 {
     public async Task<Result<ProblemDto>> ExecuteAsync(Guid problemId, AnalyzeProblemInput input, CancellationToken cancellationToken)
     {
@@ -70,6 +72,11 @@ public sealed class AnalyzeProblem(
 
         // Problème et véhicule partagent le même contexte de persistance : une seule sauvegarde, donc une transaction.
         await problems.SaveChangesAsync(cancellationToken);
+        if (input.Immobilized)
+        {
+            await alerts.NotifyImmobilizingAsync(problem, cancellationToken);
+        }
+
         return Result<ProblemDto>.Success(ProblemDto.From(problem));
     }
 }

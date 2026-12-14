@@ -49,6 +49,8 @@ public sealed class UsMecanicDbContext(DbContextOptions<UsMecanicDbContext> opti
 
     public DbSet<Loan> Loans => Set<Loan>();
 
+    public DbSet<EmittedAlert> EmittedAlerts => Set<EmittedAlert>();
+
     public DbSet<PushSubscription> PushSubscriptions => Set<PushSubscription>();
 
     public DbSet<ProblemNature> ProblemNatures => Set<ProblemNature>();

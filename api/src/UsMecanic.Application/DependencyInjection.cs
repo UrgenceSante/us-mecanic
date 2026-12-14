@@ -146,6 +146,7 @@ public static class DependencyInjection
         services.AddScoped<ListPushSubscriptions>();
         services.AddScoped<DeletePushSubscription>();
         services.AddScoped<PushDelivery>();
+        services.AddScoped<IProblemAlertNotifier, ProblemAlertNotifier>();
         services.AddScoped<SendTestPush>();
 
         return services;

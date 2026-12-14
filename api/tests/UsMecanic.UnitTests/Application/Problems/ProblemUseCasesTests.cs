@@ -14,16 +14,33 @@ public class ProblemUseCasesTests
     private readonly InMemoryVehicleRepository _vehicles = new();
     private readonly InMemoryProblemRepository _problems = new();
     private readonly FixedClock _clock = new();
+    private readonly NoProblemAlerts _alerts = new();
     private readonly Vehicle _vehicle;
 
     public ProblemUseCasesTests() => _vehicle = _vehicles.Seed("AB-123-CD");
 
-    private ReportProblem Report => new(_vehicles, new MileageVehicleGuard(_vehicles), _problems, _clock, _clock.Calendar);
+    private ReportProblem Report => new(_vehicles, new MileageVehicleGuard(_vehicles), _problems, _clock, _clock.Calendar, _alerts);
 
     private ListVehicleProblems List => new(new MileageVehicleGuard(_vehicles), _problems);
 
     private Task<Result<ProblemDto>> ReportAsync(string? plate = "AB-123-CD", DateOnly? date = null, string? description = "Pneu crevé", string? author = "D. Martin") =>
         Report.ExecuteAsync(new ReportProblemInput(plate, date ?? Today, description, author), CancellationToken.None);
+
+    [Fact]
+    public async Task Un_signalement_valide_declenche_l_alerte_probleme_signale()
+    {
+        var result = await ReportAsync();
+
+        Assert.Equal(result.Value.Id, Assert.Single(_alerts.Reported));
+    }
+
+    [Fact]
+    public async Task Un_signalement_refuse_ne_declenche_aucune_alerte()
+    {
+        await ReportAsync(plate: "ZZ-999-ZZ");
+
+        Assert.Empty(_alerts.Reported);
+    }
 
     [Fact]
     public async Task Un_signalement_valide_cree_un_probleme_signale_et_l_enregistre()

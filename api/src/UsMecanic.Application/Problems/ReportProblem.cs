@@ -1,4 +1,5 @@
 using UsMecanic.Application.Mileage;
+using UsMecanic.Application.Notifications;
 using UsMecanic.Application.Vehicles;
 using UsMecanic.Domain.Common;
 using UsMecanic.Domain.Problems;
@@ -15,7 +16,8 @@ public sealed class ReportProblem(
     MileageVehicleGuard guard,
     IProblemRepository problems,
     TimeProvider clock,
-    BusinessCalendar calendar)
+    BusinessCalendar calendar,
+    IProblemAlertNotifier alerts)
 {
     public async Task<Result<ProblemDto>> ExecuteAsync(ReportProblemInput input, CancellationToken cancellationToken)
     {
@@ -47,6 +49,7 @@ public sealed class ReportProblem(
 
         problems.Add(created.Value);
         await problems.SaveChangesAsync(cancellationToken);
+        await alerts.NotifyReportedAsync(created.Value, cancellationToken);
         return Result<ProblemDto>.Success(ProblemDto.From(created.Value));
     }
 }
