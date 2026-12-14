@@ -106,7 +106,7 @@ public class RunDailyAlertsTests
     public async Task Une_echeance_proche_puis_depassee_declenche_deux_alertes_distinctes()
     {
         AlreadySeeded();
-        var deadline = AddDeadline(AddVehicle(), Today.AddDays(5));
+        AddDeadline(AddVehicle(), Today.AddDays(5));
         await SubscribeAsync("https://push.example.test/1");
 
         await RunAsync();
@@ -114,7 +114,7 @@ public class RunDailyAlertsTests
         await RunAsync();
 
         Assert.Equal(["Échéance proche", "Échéance dépassée"], _sender.Sent.Select(m => m.Title));
-        Assert.All(_journal.Saved, a => Assert.Equal(deadline.Id, a.ObjectId));
+        Assert.Single(_journal.Saved.Select(a => a.ObjectId).Distinct());
     }
 
     [Fact]
@@ -271,6 +271,41 @@ public class RunDailyAlertsTests
         await RunAsync();
 
         Assert.Equal([recent], _journal.Saved);
+    }
+
+    [Fact]
+    public async Task Un_etat_encore_detecte_n_est_pas_purge_donc_pas_realerte()
+    {
+        AlreadySeeded();
+        var deadline = AddDeadline(AddVehicle(), Today.AddDays(-1));
+        var key = DailyAlertCandidates.OccurrenceKey(new DashboardDeadlineDto(deadline.Id, new DashboardVehicleDto(deadline.VehicleId, "x", null, null, null), new DashboardDeadlineTypeDto(deadline.DeadlineTypeId, "t"), DeadlineStatus.Overdue, deadline.DueDate, deadline.DueKm, null));
+        _journal.Saved.Add(EmittedAlert.Create(PushEventType.DeadlineOverdue, key, deadline.VehicleId, _clock.Now.AddMonths(-14)));
+        await SubscribeAsync("https://push.example.test/1");
+
+        var result = await RunAsync();
+
+        Assert.Equal(0, result.NewAlerts);
+        Assert.Empty(_sender.Sent);
+        Assert.Single(_journal.Saved);
+    }
+
+    [Fact]
+    public async Task Une_echeance_periodique_realisee_puis_de_nouveau_proche_declenche_une_nouvelle_alerte()
+    {
+        AlreadySeeded();
+        var vehicle = AddVehicle();
+        var type = _types.Seed("Vidange");
+        var deadline = VehicleDeadline.Create(vehicle.Id, type, new VehicleDeadlineSchedule(1, null, Today.AddMonths(-1).AddDays(5), null, null, null), Today).Value;
+        _deadlines.Saved.Add(deadline);
+        await SubscribeAsync("https://push.example.test/1");
+
+        await RunAsync();
+        deadline.Complete(Today, null, Today);
+        _clock.Now = _clock.Now.AddDays(26);
+        await RunAsync();
+
+        Assert.Equal(2, _sender.Sent.Count);
+        Assert.Equal(2, _journal.Saved.Count);
     }
 
     [Fact]

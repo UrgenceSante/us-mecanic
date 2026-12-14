@@ -11,6 +11,9 @@ public interface IEmittedAlertRepository
     /// </summary>
     Task<bool> TryRecordAsync(EmittedAlert alert, CancellationToken cancellationToken);
 
-    /// <summary>Supprime les entrées émises avant la date donnée (conservation limitée). Renvoie le nombre supprimé.</summary>
-    Task<int> PurgeEmittedBeforeAsync(DateTimeOffset cutoff, CancellationToken cancellationToken);
+    /// <summary>
+    /// Supprime les entrées émises avant la date donnée (conservation limitée), sauf celles dont l'objet figure dans
+    /// <paramref name="keepObjectIds"/> (états encore détectés, à ne pas réalerter). Renvoie le nombre supprimé.
+    /// </summary>
+    Task<int> PurgeEmittedBeforeAsync(DateTimeOffset cutoff, IReadOnlyCollection<Guid> keepObjectIds, CancellationToken cancellationToken);
 }

@@ -1,3 +1,6 @@
+using System.Globalization;
+using System.Security.Cryptography;
+using System.Text;
 using UsMecanic.Application.Dashboard;
 using UsMecanic.Application.Problems;
 using UsMecanic.Application.Problems.References;
@@ -38,7 +41,7 @@ public sealed class DailyAlertCandidates(
             if (fleet.TryGetValue(line.Vehicle.Id, out var vehicle))
             {
                 var message = DailyAlertMessages.Deadline(eventType, vehicle, line.DeadlineType.Name, line.DueDate, line.DueKm);
-                candidates.Add(ToCandidate(eventType, line.Id, vehicle, covering, today, message));
+                candidates.Add(ToCandidate(eventType, OccurrenceKey(line), vehicle, covering, today, message));
             }
         }
 
@@ -64,6 +67,16 @@ public sealed class DailyAlertCandidates(
         }
 
         return candidates;
+    }
+
+    /// <summary>
+    /// Clé d'occurrence d'une échéance : une échéance périodique garde son identifiant après réalisation, mais change de
+    /// date et de km dus ; chaque occurrence a donc sa propre clé au journal (déterministe, stable d'un jour à l'autre).
+    /// </summary>
+    public static Guid OccurrenceKey(DashboardDeadlineDto line)
+    {
+        var text = string.Create(CultureInfo.InvariantCulture, $"{line.Id:N}|{line.DueDate:yyyy-MM-dd}|{line.DueKm}");
+        return new Guid(SHA256.HashData(Encoding.UTF8.GetBytes(text)).AsSpan(0, 16));
     }
 
     private static AlertCandidate ToCandidate(

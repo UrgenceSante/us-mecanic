@@ -45,6 +45,7 @@ public class DailyAlertRunTests(ApiFactory factory) : IClassFixture<ApiFactory>
     {
         var now = DateTimeOffset.UtcNow;
         var old = EmittedAlert.Create(PushEventType.DeadlineOverdue, Guid.NewGuid(), Guid.NewGuid(), now.AddMonths(-14));
+        var kept = EmittedAlert.Create(PushEventType.DeadlineOverdue, Guid.NewGuid(), Guid.NewGuid(), now.AddMonths(-20));
         var recent = EmittedAlert.Create(PushEventType.DeadlineOverdue, Guid.NewGuid(), Guid.NewGuid(), now.AddMonths(-12));
 
         var remaining = await WithScopeAsync(async sp =>
@@ -52,12 +53,13 @@ public class DailyAlertRunTests(ApiFactory factory) : IClassFixture<ApiFactory>
             var journal = sp.GetRequiredService<IEmittedAlertRepository>();
             await journal.TryRecordAsync(old, CancellationToken.None);
             await journal.TryRecordAsync(recent, CancellationToken.None);
-            await journal.PurgeEmittedBeforeAsync(now.AddMonths(-13), CancellationToken.None);
+            await journal.TryRecordAsync(kept, CancellationToken.None);
+            await journal.PurgeEmittedBeforeAsync(now.AddMonths(-13), [kept.ObjectId], CancellationToken.None);
             var db = sp.GetRequiredService<UsMecanicDbContext>();
-            return await db.EmittedAlerts.AsNoTracking().Where(a => a.ObjectId == old.ObjectId || a.ObjectId == recent.ObjectId).Select(a => a.ObjectId).ToListAsync();
+            return await db.EmittedAlerts.AsNoTracking().Where(a => a.ObjectId == old.ObjectId || a.ObjectId == recent.ObjectId || a.ObjectId == kept.ObjectId).Select(a => a.ObjectId).ToListAsync();
         });
 
-        Assert.Equal([recent.ObjectId], remaining);
+        Assert.Equal(new[] { recent.ObjectId, kept.ObjectId }.Order(), remaining.Order());
     }
 
     [Fact]

@@ -8,7 +8,8 @@ namespace UsMecanic.Application.Notifications;
 /// l'heure configurée (donc aussi au démarrage de l'API si l'heure est passée : rattrapage). Les alertes nouvelles
 /// (absentes du journal) sont inscrites puis envoyées aux abonnements concernés ; la toute première exécution se
 /// contente d'inscrire les états existants au journal (amorçage silencieux). Le journal est ensuite purgé de ses
-/// entrées de plus de 13 mois. Logs : identifiants techniques seulement.
+/// entrées de plus de 13 mois, hors états encore détectés ce jour-là. Le journal est écrit avant l'envoi : un arrêt
+/// entre les deux perd l'alerte, mais ne produit jamais de doublon. Logs : identifiants techniques seulement.
 /// </summary>
 public sealed partial class RunDailyAlerts(
     DailyAlertCandidates candidates,
@@ -40,7 +41,8 @@ public sealed partial class RunDailyAlerts(
         IReadOnlyList<PushSubscription> allSubscriptions = seeding || !pushOptions.IsEnabled ? [] : await subscriptions.ListAsync(cancellationToken);
 
         var created = 0;
-        foreach (var candidate in await candidates.CollectAsync(cancellationToken))
+        var detected = await candidates.CollectAsync(cancellationToken);
+        foreach (var candidate in detected)
         {
             var alert = EmittedAlert.Create(candidate.EventType, candidate.ObjectId, candidate.VehicleId, clock.GetUtcNow());
             if (!await journal.TryRecordAsync(alert, cancellationToken))
@@ -59,7 +61,7 @@ public sealed partial class RunDailyAlerts(
         }
 
         await runs.RecordAsync(DailyAlertRun.Create(today, startedAt, clock.GetUtcNow(), created), cancellationToken);
-        await PurgeAsync(cancellationToken);
+        await PurgeAsync([.. detected.Select(c => c.ObjectId)], cancellationToken);
         LogCompleted(today, seeding, created);
         return new DailyRunResult(seeding ? DailyRunOutcome.Seeded : DailyRunOutcome.Completed, created);
     }
@@ -80,12 +82,13 @@ public sealed partial class RunDailyAlerts(
         }
     }
 
-    private async Task PurgeAsync(CancellationToken cancellationToken)
+    // Les états encore détectés ce jour ne sont jamais purgés : ils seraient réalertés à tort.
+    private async Task PurgeAsync(IReadOnlyCollection<Guid> stillDetected, CancellationToken cancellationToken)
     {
         try
         {
             var cutoff = clock.GetUtcNow().AddMonths(-options.JournalRetentionMonths);
-            var purged = await journal.PurgeEmittedBeforeAsync(cutoff, cancellationToken);
+            var purged = await journal.PurgeEmittedBeforeAsync(cutoff, stillDetected, cancellationToken);
             if (purged > 0)
             {
                 LogPurged(purged);
