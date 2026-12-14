@@ -2,6 +2,12 @@ import PageTitle from "../../../shared/components/PageTitle";
 import { Button, Paper, Stack } from "@mui/material";
 import { DataGrid } from "@mui/x-data-grid";
 import { frFR } from "@mui/x-data-grid/locales";
+
+/** Textes français du DataGrid, pagination comprise (« 1–8 sur 8 »), que `frFR` de MUI X ne traduit pas. */
+const gridLocaleText = {
+  ...frFR.components.MuiDataGrid.defaultProps.localeText,
+  paginationDisplayedRows: ({ from, to, count }: { from: number; to: number; count: number }) => `${from}–${to} sur ${count}`,
+};
 import AddIcon from "@mui/icons-material/Add";
 import UploadFileIcon from "@mui/icons-material/UploadFile";
 import { useState } from "react";
@@ -71,7 +77,7 @@ export default function VehicleListPage() {
             }}
             loading={vehicles.isLoading}
             onRowClick={(params) => navigate(`/vehicles/${params.id}`)}
-            localeText={frFR.components.MuiDataGrid.defaultProps.localeText}
+            localeText={gridLocaleText}
             initialState={{ pagination: { paginationModel: { pageSize: 25 } } }}
             pageSizeOptions={[25, 50, 100]}
             disableRowSelectionOnClick

@@ -40,13 +40,13 @@ export const vehicleColumns: GridColDef<Vehicle>[] = [
   {
     field: "status",
     headerName: "Statut",
-    width: 140,
+    width: 130,
     renderCell: (params) => <VehicleStatusChip status={params.value} />,
   },
   {
     field: "alerts",
     headerName: "Alertes",
-    width: 170,
+    width: 150,
     sortable: false,
     renderCell: (params) => <UrgencyBadge alerts={params.row.alerts} />,
   },
@@ -69,7 +69,7 @@ export const vehicleColumns: GridColDef<Vehicle>[] = [
   {
     field: "currentUserName",
     headerName: "Utilisateur actuel",
-    width: 170,
+    width: 150,
     valueGetter: (_value, row) => currentUserLabel(row),
     renderCell: (params) =>
       params.row.currentUser.company ? (
