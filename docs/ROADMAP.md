@@ -125,8 +125,25 @@ Pièces jointes du véhicule (carte grise, attestation d'assurance…) et factur
 
 ## Phase 7 — Notifications
 
-- [ ] Alertes d'échéances et de problèmes
-- [ ] Notifications (abonnements push) reprises dans la nouvelle API
+Spec : `docs/specs/phase-7-notifications.md`.
+Push web (VAPID) par appareil, filtres par type d'événement et par société, alertes immédiates (problèmes) et
+quotidiennes (échéances, actions en retard), sans doublon.
+
+- [ ] Abonnements push (API) : créer ou mettre à jour par endpoint, filtres, libellé, liste, suppression,
+      clé publique VAPID ; notifications désactivées sans clé configurée
+- [ ] Port `IPushSender` et adaptateur Web Push (VAPID) : envoi, une relance, suppression sur 404 / 410,
+      notification de test ; logs sans endpoint ni identifiant
+- [ ] Déploiement : secrets VAPID dans `deploy/` et la documentation (PR soumise à l'accord du propriétaire)
+- [ ] Front : manifeste web et service worker minimal (réception push, clic vers la fiche véhicule)
+- [ ] Écran « Notifications » : activer / désactiver sur cet appareil, libellé, filtres, test ; retrait de
+      l'écran historique `components/Subscription/` (même URL)
+- [ ] Écran d'administration des appareils abonnés (liste, suppression)
+- [ ] Alertes immédiates de problèmes : signalé, devenu immobilisant ; journal des alertes émises (sans doublon)
+- [ ] Traitement quotidien (hosted service) : échéances Proche / Dépassée, actions en retard, rattrapage au
+      démarrage, amorçage silencieux, filtres société et type
+- [ ] Regroupement au-delà de 5 alertes par abonnement et contenu des notifications (sans donnée personnelle)
+- [ ] Passe `ux` de la phase (ordinateur, iPad installé, téléphone) et corrections prioritaires
+- [ ] (Should) Échéance qui deviendra proche dans le script de démonstration
 
 ## Phase 8 — Alimentation de la base
 
