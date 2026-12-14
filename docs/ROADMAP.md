@@ -137,7 +137,7 @@ quotidiennes (échéances, actions en retard), sans doublon.
 - [x] Front : manifeste web et service worker minimal (réception push, clic vers la fiche véhicule)
 - [x] Écran « Notifications » : activer / désactiver sur cet appareil, libellé, filtres, test ; retrait de
       l'écran historique `components/Subscription/` (même URL)
-- [ ] Écran d'administration des appareils abonnés (liste, suppression)
+- [x] Écran d'administration des appareils abonnés (liste, suppression)
 - [ ] Alertes immédiates de problèmes : signalé, devenu immobilisant ; journal des alertes émises (sans doublon)
 - [ ] Traitement quotidien (hosted service) : échéances Proche / Dépassée, actions en retard, rattrapage au
       démarrage, amorçage silencieux, filtres société et type

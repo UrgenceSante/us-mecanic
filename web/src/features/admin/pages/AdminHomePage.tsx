@@ -12,7 +12,7 @@ const descriptions: Record<string, string> = {
   "/expense-categories": "Les catégories pour classer les dépenses des véhicules.",
   "/document-categories": "Les catégories pour classer les documents joints aux véhicules.",
   "/problem-references": "Natures, éléments, acteurs, types d'action et contraintes des problèmes.",
-  "/notification-subscriptions": "Les alertes reçues par courriel, par destinataire.",
+  "/notification-subscriptions": "Les appareils abonnés aux notifications push : liste et suppression.",
 };
 
 /** Accueil de l'administration : une carte par référentiel ou page de réglage. */

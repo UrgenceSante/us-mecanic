@@ -22,6 +22,7 @@ export const adminNavItems: NavItem[] = [
   { label: "Catégories de document", to: "/document-categories" },
   { label: "Référentiels problèmes", to: "/problem-references" },
   { label: "Notifications", to: "/notifications" },
+  { label: "Appareils abonnés", to: "/notification-subscriptions" },
 ];
 
 /** Accueil de l'administration, en tête du menu. */
