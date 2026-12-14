@@ -1,5 +1,7 @@
 import { Box, Button, MenuItem, Stack, TextField, ToggleButton, ToggleButtonGroup, Typography } from "@mui/material";
+import FilterBar from "../../../shared/components/FilterBar";
 import FrenchDateField from "../../../shared/components/FrenchDateField";
+import { countActiveFilters } from "../../../shared/format/countActiveFilters";
 import CompanySelect from "../../companies/components/CompanySelect";
 import { useVehicles } from "../../vehicles/api/vehicleQueries";
 import type { CostSummaryParams } from "../types/costSummary";
@@ -20,11 +22,9 @@ export default function CostSummaryFilters({ value, onChange }: Props) {
 
   return (
     <Stack gap={2}>
-      <Stack direction={{ xs: "column", sm: "row" }} gap={2} alignItems={{ sm: "center" }}>
-        <Stack direction="row" gap={2}>
-          <FrenchDateField label="Du" value={value.from} onChange={(from) => set({ from })} />
-          <FrenchDateField label="Au" value={value.to} onChange={(to) => set({ to })} />
-        </Stack>
+      <FilterBar activeCount={countActiveFilters({ vehicleId: value.vehicleId, owner: value.ownerCompanyId, lessee: value.lesseeCompanyId })}>
+        <FrenchDateField label="Du" value={value.from} onChange={(from) => set({ from })} />
+        <FrenchDateField label="Au" value={value.to} onChange={(to) => set({ to })} />
         <TextField
           select
           label="Véhicule"
@@ -41,8 +41,6 @@ export default function CostSummaryFilters({ value, onChange }: Props) {
             </MenuItem>
           ))}
         </TextField>
-      </Stack>
-      <Stack direction={{ xs: "column", sm: "row" }} gap={2} alignItems={{ sm: "flex-start" }}>
         <Box sx={{ width: { sm: 240 } }}>
           <CompanySelect
             label="Société propriétaire"
@@ -63,7 +61,7 @@ export default function CostSummaryFilters({ value, onChange }: Props) {
             onChange={(lesseeCompanyId) => set({ lesseeCompanyId })}
           />
         </Box>
-      </Stack>
+      </FilterBar>
       <Typography variant="caption" color="text.secondary">
         Locataire : dépenses datées pendant une location ; les emprunts restent au propriétaire.
       </Typography>

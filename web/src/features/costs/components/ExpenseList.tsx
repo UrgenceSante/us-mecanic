@@ -1,7 +1,8 @@
 import ActionsHeaderCell from "../../../shared/components/ActionsHeaderCell";
 import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
-import { IconButton, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Stack, useMediaQuery, useTheme } from "@mui/material";
+import { IconButton, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Stack } from "@mui/material";
+import useBelow from "../../../shared/hooks/useBelow";
 import Amount from "../../../shared/components/Amount";
 import ExpenseStatusChips from "./ExpenseStatusChips";
 import { formatDateOnly } from "../../vehicles/components/vehicleForm";
@@ -19,7 +20,7 @@ interface ExpenseListProps {
 }
 
 export default function ExpenseList({ vehicleId, expenses, editable, onEdit, onDelete }: ExpenseListProps) {
-  const compact = useMediaQuery(useTheme().breakpoints.down("sm"));
+  const compact = useBelow("sm");
   if (compact) return <ExpenseCards vehicleId={vehicleId} expenses={expenses} editable={editable} onEdit={onEdit} onDelete={onDelete} />;
   return (
     <TableContainer>

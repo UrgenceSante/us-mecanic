@@ -93,9 +93,17 @@ describe("DashboardPage", () => {
     expect(screen.queryByText(/Rien d'urgent/)).toBeNull();
   });
 
-  it("affiche le compteur d'échéances", async () => {
+  it("relie les onglets à leur panneau (rôles ARIA)", async () => {
     renderPage();
-    expect(await screen.findByText(/1 dépassée · 1\s+proche/)).toBeInTheDocument();
+    await screen.findByText("Vidange");
+    const tab = screen.getByRole("tab", { name: "Échéances" });
+    expect(screen.getByRole("tabpanel", { name: "Échéances" })).toHaveAttribute("id", tab.getAttribute("aria-controls"));
+  });
+
+  it("regroupe les échéances sous des titres h2 avec leur compteur", async () => {
+    renderPage();
+    expect(await screen.findByRole("heading", { level: 2, name: "Dépassées (1)" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 2, name: "Proches (1)" })).toBeInTheDocument();
   });
 
   it("transmet les filtres à l'API", async () => {

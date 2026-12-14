@@ -1,5 +1,5 @@
-import { Box, Paper, Stack, Table, TableBody, TableCell, TableHead, TableRow, Typography, useMediaQuery } from "@mui/material";
-import { useTheme } from "@mui/material/styles";
+import { Box, Paper, Stack, Table, TableBody, TableCell, TableHead, TableRow, Typography } from "@mui/material";
+import useBelow from "../../../shared/hooks/useBelow";
 import { formatEuro } from "../../../shared/format/formatEuro";
 import type { CostGranularity, CostPeriod } from "../types/costSummary";
 import { costFamilies, costFamilyLabels, familyTotal, formatPeriod } from "./costSummaryFormat";
@@ -75,7 +75,7 @@ function PeriodGrid({ periods, granularity }: Props) {
 }
 
 export default function CostPeriodTable({ periods, granularity }: Props) {
-  const mobile = useMediaQuery(useTheme().breakpoints.down("sm"));
+  const mobile = useBelow("sm");
   return (
     <Paper sx={{ padding: 2 }}>
       <Typography variant="h6" component="h2" gutterBottom>

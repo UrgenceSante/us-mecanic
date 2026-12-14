@@ -1,4 +1,6 @@
-import { MenuItem, Stack, TextField } from "@mui/material";
+import { MenuItem, TextField } from "@mui/material";
+import FilterBar from "../../../shared/components/FilterBar";
+import { countActiveFilters } from "../../../shared/format/countActiveFilters";
 import { useDeadlineTypes } from "../../deadline-types/api/deadlineTypeQueries";
 import { useVehicles } from "../../vehicles/api/vehicleQueries";
 import VehicleCompanyFilter from "../../vehicles/components/VehicleCompanyFilter";
@@ -18,7 +20,7 @@ export default function DashboardFilters({ value, onChange }: DashboardFiltersPr
   const typeOptions = deadlineTypes.data ?? [];
 
   return (
-    <Stack direction="row" gap={2} flexWrap="wrap" alignItems="flex-start">
+    <FilterBar activeCount={countActiveFilters(value)}>
       <TextField
         select
         size="small"
@@ -76,6 +78,6 @@ export default function DashboardFilters({ value, onChange }: DashboardFiltersPr
         <MenuItem value="Overdue">Dépassée</MenuItem>
         <MenuItem value="DueSoon">Proche</MenuItem>
       </TextField>
-    </Stack>
+    </FilterBar>
   );
 }

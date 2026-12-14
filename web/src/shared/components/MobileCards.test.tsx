@@ -76,7 +76,7 @@ describe("repli en cartes sur mobile", () => {
     const onComplete = vi.fn();
     const { unmount } = render(
       <MemoryRouter>
-        <DashboardDeadlineTable deadlines={deadlines} onComplete={onComplete} />
+        <DashboardDeadlineTable label="Dépassées" deadlines={deadlines} onComplete={onComplete} />
       </MemoryRouter>,
     );
     expect(screen.getByRole("table")).toBeInTheDocument();
@@ -85,7 +85,7 @@ describe("repli en cartes sur mobile", () => {
     mockMatchMedia(true);
     render(
       <MemoryRouter>
-        <DashboardDeadlineTable deadlines={deadlines} onComplete={onComplete} />
+        <DashboardDeadlineTable label="Dépassées" deadlines={deadlines} onComplete={onComplete} />
       </MemoryRouter>,
     );
     expect(screen.queryByRole("table")).not.toBeInTheDocument();
@@ -166,7 +166,7 @@ describe("repli en cartes sur mobile", () => {
     mockMatchMedia(true);
     render(
       <MemoryRouter>
-        <DashboardDeadlineTable deadlines={[{ ...deadlines[0], dueKm: null }]} onComplete={vi.fn()} />
+        <DashboardDeadlineTable label="Dépassées" deadlines={[{ ...deadlines[0], dueKm: null }]} onComplete={vi.fn()} />
       </MemoryRouter>,
     );
     expect(screen.queryByText(/ - /)).not.toBeInTheDocument();
@@ -176,7 +176,7 @@ describe("repli en cartes sur mobile", () => {
     mockMatchMedia(true);
     render(
       <MemoryRouter>
-        <DashboardDeadlineTable deadlines={[{ ...deadlines[0], dueDate: null, dueKm: 50_000 }]} onComplete={vi.fn()} />
+        <DashboardDeadlineTable label="Dépassées" deadlines={[{ ...deadlines[0], dueDate: null, dueKm: 50_000 }]} onComplete={vi.fn()} />
       </MemoryRouter>,
     );
     expect(screen.queryByText(/^-|^\s*- | - /)).not.toBeInTheDocument();

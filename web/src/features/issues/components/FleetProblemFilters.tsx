@@ -1,4 +1,6 @@
-import { MenuItem, Stack, TextField } from "@mui/material";
+import { MenuItem, TextField } from "@mui/material";
+import FilterBar from "../../../shared/components/FilterBar";
+import { countActiveFilters } from "../../../shared/format/countActiveFilters";
 import { useProblemReferences } from "../../problem-references/api/problemReferenceQueries";
 import { useVehicles } from "../../vehicles/api/vehicleQueries";
 import VehicleCompanyFilter from "../../vehicles/components/VehicleCompanyFilter";
@@ -18,7 +20,7 @@ export default function FleetProblemFilters({ value, onChange }: Props) {
   const natureOptions = natures.data ?? [];
 
   return (
-    <Stack direction="row" gap={2} flexWrap="wrap" alignItems="flex-start">
+    <FilterBar activeCount={countActiveFilters(value)}>
       <TextField
         select
         size="small"
@@ -70,6 +72,6 @@ export default function FleetProblemFilters({ value, onChange }: Props) {
           </MenuItem>
         ))}
       </TextField>
-    </Stack>
+    </FilterBar>
   );
 }

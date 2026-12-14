@@ -9,9 +9,9 @@ import CompleteDeadlineDialog from "../../vehicle-deadlines/components/CompleteD
 import type { DeadlineCompletionInput, VehicleDeadline } from "../../vehicle-deadlines/types/vehicleDeadline";
 import { useDashboardDeadlines } from "../api/dashboardQueries";
 import { emptyDashboardFilter, type DashboardDeadline, type DashboardFilter } from "../types/dashboard";
-import DashboardDeadlineTable from "./DashboardDeadlineTable";
+import DashboardDeadlineGroup from "./DashboardDeadlineGroup";
 import DashboardFilters from "./DashboardFilters";
-import { countDeadlines, sortDeadlines } from "./sortDeadlines";
+import { groupDeadlines, sortDeadlines } from "./sortDeadlines";
 
 /** Le dialogue de réalisation attend une échéance de véhicule : on reconstruit ce que la ligne en connaît. */
 function toVehicleDeadline(d: DashboardDeadline): VehicleDeadline {
@@ -38,7 +38,7 @@ export default function DashboardDeadlines() {
   const deadlines = useDashboardDeadlines(filter);
   const complete = useCompleteVehicleDeadline(completing?.vehicle.id ?? "", completing?.id ?? "");
   const sorted = useMemo(() => sortDeadlines(deadlines.data ?? []), [deadlines.data]);
-  const counts = countDeadlines(sorted);
+  const groups = groupDeadlines(sorted);
   const isFiltered = (Object.keys(emptyDashboardFilter) as (keyof DashboardFilter)[]).some(
     (k) => filter[k] !== emptyDashboardFilter[k],
   );
@@ -73,11 +73,8 @@ export default function DashboardDeadlines() {
       )}
       {sorted.length > 0 && (
         <>
-          <Typography variant="subtitle1">
-            {counts.overdue} {counts.overdue > 1 ? "dépassées" : "dépassée"} · {counts.dueSoon}{" "}
-            {counts.dueSoon > 1 ? "proches" : "proche"}
-          </Typography>
-          <DashboardDeadlineTable deadlines={sorted} onComplete={setCompleting} />
+          <DashboardDeadlineGroup title="Dépassées" deadlines={groups.overdue} onComplete={setCompleting} />
+          <DashboardDeadlineGroup title="Proches" deadlines={groups.dueSoon} onComplete={setCompleting} />
         </>
       )}
       {completing && (
