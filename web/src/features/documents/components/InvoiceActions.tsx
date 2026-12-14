@@ -1,8 +1,9 @@
 import NoteAddIcon from "@mui/icons-material/NoteAdd";
 import AttachFileIcon from "@mui/icons-material/AttachFile";
-import { Button, Stack, Typography } from "@mui/material";
-import { useState } from "react";
+import { Box, Button, Stack, Tooltip, Typography } from "@mui/material";
+import { useId, useState } from "react";
 import useNotifSnack from "../../../hooks/useNotifSnack";
+import { visuallyHidden } from "@mui/utils";
 import { documentErrorMessage } from "../api/documentErrors";
 import { useAddInvoice } from "../api/documentQueries";
 import type { InvoiceTarget } from "../types/document";
@@ -24,6 +25,7 @@ const touchTarget = { minWidth: 44, minHeight: 44 };
 /** Indicateur du nombre de documents (ouvre la liste) et action « Ajouter une facture » d'une ligne du carnet ou des dépenses. */
 export default function InvoiceActions({ vehicleId, target, date, documentCount, canAdd }: InvoiceActionsProps) {
   const { notifySuccess } = useNotifSnack();
+  const helpId = useId();
   const [listing, setListing] = useState(false);
   const [adding, setAdding] = useState(false);
   const add = useAddInvoice(vehicleId, target);
@@ -62,14 +64,14 @@ export default function InvoiceActions({ vehicleId, target, date, documentCount,
         </Button>
       )}
       {!canAdd && documentCount === 0 && (
-        <Typography
-          variant="body2"
-          color="text.secondary"
-          title="Une dépense d'utilisation courante ou importée n'a pas de facture"
-          aria-label="Facture non applicable : une dépense d'utilisation courante ou importée n'a pas de facture"
-        >
-          Facture non applicable
-        </Typography>
+        <>
+          <Tooltip title="Une dépense d'utilisation courante ou importée n'a pas de facture">
+            <Typography variant="body2" color="text.secondary" tabIndex={0} aria-describedby={helpId}>
+              Facture non applicable
+            </Typography>
+          </Tooltip>
+          <Box component="span" id={helpId} sx={visuallyHidden}>Une dépense d'utilisation courante ou importée n'a pas de facture</Box>
+        </>
       )}
       {listing && <InvoiceListDialog vehicleId={vehicleId} target={target} ownerPhrase={ownerPhrase} onClose={() => setListing(false)} />}
       {adding && (

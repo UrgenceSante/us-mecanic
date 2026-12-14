@@ -58,7 +58,9 @@ describe("indicateur", () => {
 
   it("affiche « Facture non applicable » sans ajout possible ni document", () => {
     renderActions({ documentCount: 0, canAdd: false });
-    expect(screen.getByLabelText(/Facture non applicable/)).toBeTruthy();
+    const note = screen.getByText("Facture non applicable");
+    expect(note.getAttribute("tabindex")).toBe("0");
+    expect(document.getElementById(note.getAttribute("aria-describedby")!)?.textContent).toMatch(/n.a pas de facture/);
   });
 
   it("n'affiche pas la mention quand un document existe", () => {

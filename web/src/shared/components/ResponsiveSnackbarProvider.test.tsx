@@ -29,7 +29,7 @@ function renderWith(mobile: boolean) {
 
 function anchor() {
   const style = getComputedStyle(document.querySelector(".notistack-SnackbarContainer")!);
-  return style.top !== "" && style.top !== "auto" ? "top" : "bottom";
+  return { top: style.top, bottom: style.bottom };
 }
 
 afterEach(() => vi.unstubAllGlobals());
@@ -40,13 +40,15 @@ describe("ResponsiveSnackbarProvider", () => {
     expect(screen.getByRole("status").textContent).toContain("Enregistré");
   });
 
-  it("ancre le message en haut sur mobile et en bas sinon", async () => {
+  it("ancre le message en haut sur mobile", async () => {
     await act(async () => renderWith(true));
-    expect(anchor()).toMatch(/top/);
+    expect(anchor().top).not.toMatch(/^(auto)?$/);
+    expect(anchor().bottom).toMatch(/^(auto)?$/);
   });
 
   it("ancre le message en bas sur grand écran", async () => {
     await act(async () => renderWith(false));
-    expect(anchor()).toMatch(/bottom/);
+    expect(anchor().bottom).not.toMatch(/^(auto)?$/);
+    expect(anchor().top).toMatch(/^(auto)?$/);
   });
 });
