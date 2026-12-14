@@ -53,7 +53,7 @@ function App() {
               <Route path="/vehicles/:vehicleId" element={<VehicleDetailPage />} />
               <Route path="/problems/:problemId" element={<ProblemDetailPage />} />
               <Route
-                path="/notification-subscriptions"
+                path="/notifications"
                 element={<NotificationsPage />}
               />
               <Route path="/geoloc/:immat/:tripId" element={<GeolocPage />} />
