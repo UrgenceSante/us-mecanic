@@ -11,6 +11,7 @@ using UsMecanic.Application.Documents.Categories;
 using UsMecanic.Application.Maintenance.Garages;
 using UsMecanic.Application.Maintenance.Interventions;
 using UsMecanic.Application.Mileage;
+using UsMecanic.Application.Notifications;
 using UsMecanic.Application.Problems;
 using UsMecanic.Application.Problems.References;
 using UsMecanic.Application.Rentals;
@@ -23,6 +24,7 @@ using UsMecanic.Infrastructure.Deadlines;
 using UsMecanic.Infrastructure.Documents;
 using UsMecanic.Infrastructure.Maintenance;
 using UsMecanic.Infrastructure.Mileage;
+using UsMecanic.Infrastructure.Notifications;
 using UsMecanic.Infrastructure.Persistence;
 using UsMecanic.Infrastructure.Problems;
 using UsMecanic.Infrastructure.Rentals;
@@ -69,6 +71,13 @@ public static class DependencyInjection
         services.AddScoped<IMileageReadingRepository, MileageReadingRepository>();
         services.AddScoped<ILoanRepository, LoanRepository>();
         services.AddScoped<IVehicleDeadlineRepository, VehicleDeadlineRepository>();
+        services.AddScoped<IPushSubscriptionRepository, PushSubscriptionRepository>();
+        services.AddSingleton(new PushOptions
+        {
+            PublicKey = configuration[$"{PushOptions.SectionName}:PublicKey"],
+            PrivateKey = configuration[$"{PushOptions.SectionName}:PrivateKey"],
+            Contact = configuration[$"{PushOptions.SectionName}:Contact"],
+        });
         services.AddSingleton<IVehicleImportReader, CsvVehicleImportReader>();
 
         return services;

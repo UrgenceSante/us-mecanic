@@ -65,6 +65,7 @@ app.MapRentalEndpoints();
 app.MapCostSummaryEndpoints();
 app.MapVehicleDeadlineEndpoints();
 app.MapDashboardEndpoints();
+app.MapPushEndpoints();
 
 await app.RunAsync();
 

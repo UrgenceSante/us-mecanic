@@ -129,7 +129,7 @@ Spec : `docs/specs/phase-7-notifications.md`.
 Push web (VAPID) par appareil, filtres par type d'événement et par société, alertes immédiates (problèmes) et
 quotidiennes (échéances, actions en retard), sans doublon.
 
-- [ ] Abonnements push (API) : créer ou mettre à jour par endpoint, filtres, libellé, liste, suppression,
+- [x] Abonnements push (API) : créer ou mettre à jour par endpoint, filtres, libellé, liste, suppression,
       clé publique VAPID ; notifications désactivées sans clé configurée
 - [ ] Port `IPushSender` et adaptateur Web Push (VAPID) : envoi, une relance, suppression sur 404 / 410,
       notification de test ; logs sans endpoint ni identifiant

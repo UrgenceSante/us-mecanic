@@ -5,6 +5,7 @@ using UsMecanic.Domain.Deadlines;
 using UsMecanic.Domain.Documents;
 using UsMecanic.Domain.Maintenance;
 using UsMecanic.Domain.Mileage;
+using UsMecanic.Domain.Notifications;
 using UsMecanic.Domain.Problems;
 using UsMecanic.Domain.Rentals;
 using UsMecanic.Domain.Vehicles;
@@ -47,6 +48,8 @@ public sealed class UsMecanicDbContext(DbContextOptions<UsMecanicDbContext> opti
     public DbSet<MileageReading> MileageReadings => Set<MileageReading>();
 
     public DbSet<Loan> Loans => Set<Loan>();
+
+    public DbSet<PushSubscription> PushSubscriptions => Set<PushSubscription>();
 
     public DbSet<ProblemNature> ProblemNatures => Set<ProblemNature>();
 

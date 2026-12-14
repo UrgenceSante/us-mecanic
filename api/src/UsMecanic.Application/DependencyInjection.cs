@@ -11,6 +11,7 @@ using UsMecanic.Application.Documents.Categories;
 using UsMecanic.Application.Maintenance.Garages;
 using UsMecanic.Application.Maintenance.Interventions;
 using UsMecanic.Application.Mileage;
+using UsMecanic.Application.Notifications;
 using UsMecanic.Application.Problems;
 using UsMecanic.Application.Problems.References;
 using UsMecanic.Application.Rentals;
@@ -138,6 +139,12 @@ public static class DependencyInjection
         services.AddScoped<UpdateVehicleDeadlineInterval>();
         services.AddScoped<CompleteVehicleDeadline>();
         services.AddScoped<ListDashboardDeadlines>();
+
+        services.AddScoped<GetVapidPublicKey>();
+        services.AddScoped<UpsertPushSubscription>();
+        services.AddScoped<GetDevicePushSubscription>();
+        services.AddScoped<ListPushSubscriptions>();
+        services.AddScoped<DeletePushSubscription>();
 
         return services;
     }
