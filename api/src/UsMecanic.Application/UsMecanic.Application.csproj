@@ -2,5 +2,6 @@
   <ItemGroup>
     <ProjectReference Include="..\UsMecanic.Domain\UsMecanic.Domain.csproj" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
   </ItemGroup>
 </Project>

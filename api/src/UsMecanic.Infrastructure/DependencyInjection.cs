@@ -72,6 +72,7 @@ public static class DependencyInjection
         services.AddScoped<ILoanRepository, LoanRepository>();
         services.AddScoped<IVehicleDeadlineRepository, VehicleDeadlineRepository>();
         services.AddScoped<IPushSubscriptionRepository, PushSubscriptionRepository>();
+        services.AddScoped<IEmittedAlertRepository, EmittedAlertRepository>();
         services.AddSingleton(new PushOptions
         {
             PublicKey = configuration[$"{PushOptions.SectionName}:PublicKey"],

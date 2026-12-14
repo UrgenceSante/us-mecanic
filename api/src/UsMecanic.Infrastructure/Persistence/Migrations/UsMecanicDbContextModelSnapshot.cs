@@ -519,6 +519,43 @@ namespace UsMecanic.Infrastructure.Persistence.Migrations
                     b.ToTable("mileage_readings", (string)null);
                 });
 
+            modelBuilder.Entity("UsMecanic.Domain.Notifications.EmittedAlert", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("EmittedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("emitted_at");
+
+                    b.Property<string>("EventType")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("event_type");
+
+                    b.Property<Guid>("ObjectId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("object_id");
+
+                    b.Property<Guid>("VehicleId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("vehicle_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_emitted_alerts");
+
+                    b.HasIndex("EmittedAt")
+                        .HasDatabaseName("ix_emitted_alerts_emitted_at");
+
+                    b.HasIndex("EventType", "ObjectId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_emitted_alerts_event_type_object_id");
+
+                    b.ToTable("emitted_alerts", (string)null);
+                });
+
             modelBuilder.Entity("UsMecanic.Domain.Notifications.PushSubscription", b =>
                 {
                     b.Property<Guid>("Id")

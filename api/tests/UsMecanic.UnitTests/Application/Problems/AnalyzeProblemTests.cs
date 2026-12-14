@@ -14,6 +14,7 @@ public class AnalyzeProblemTests
     private readonly InMemoryProblemReferenceRepository<ProblemNature> _natures = new();
     private readonly InMemoryProblemReferenceRepository<ProblemElement> _elements = new();
     private readonly FixedClock _clock = new();
+    private readonly NoProblemAlerts _alerts = new();
     private readonly Vehicle _vehicle;
     private readonly Problem _problem;
     private readonly ProblemNature _nature;
@@ -28,10 +29,34 @@ public class AnalyzeProblemTests
         _element = _elements.Seed("Moteur");
     }
 
-    private AnalyzeProblem UseCase => new(_problems, _vehicles, new MileageVehicleGuard(_vehicles), _natures, _elements, _clock);
+    private AnalyzeProblem UseCase => new(_problems, _vehicles, new MileageVehicleGuard(_vehicles), _natures, _elements, _clock, _alerts);
 
     private Task<Result<ProblemDto>> AnalyzeAsync(Guid? problemId = null, Guid? natureId = null, Guid? elementId = null, string? text = "Injecteur HS", bool immobilized = false) =>
         UseCase.ExecuteAsync(problemId ?? _problem.Id, new AnalyzeProblemInput(natureId ?? _nature.Id, elementId ?? _element.Id, text, immobilized), CancellationToken.None);
+
+    [Fact]
+    public async Task Une_analyse_immobilisante_declenche_l_alerte_immobilisation()
+    {
+        await AnalyzeAsync(immobilized: true);
+
+        Assert.Equal(_problem.Id, Assert.Single(_alerts.Immobilizing));
+    }
+
+    [Fact]
+    public async Task Une_analyse_non_immobilisante_ne_declenche_aucune_alerte()
+    {
+        await AnalyzeAsync(immobilized: false);
+
+        Assert.Empty(_alerts.Immobilizing);
+    }
+
+    [Fact]
+    public async Task Une_analyse_refusee_ne_declenche_aucune_alerte()
+    {
+        await AnalyzeAsync(natureId: Guid.NewGuid(), immobilized: true);
+
+        Assert.Empty(_alerts.Immobilizing);
+    }
 
     [Fact]
     public async Task Analyser_un_probleme_signale_le_passe_a_analyse_sans_toucher_au_vehicule()
