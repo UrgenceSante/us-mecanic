@@ -131,7 +131,7 @@ quotidiennes (échéances, actions en retard), sans doublon.
 
 - [x] Abonnements push (API) : créer ou mettre à jour par endpoint, filtres, libellé, liste, suppression,
       clé publique VAPID ; notifications désactivées sans clé configurée
-- [ ] Port `IPushSender` et adaptateur Web Push (VAPID) : envoi, une relance, suppression sur 404 / 410,
+- [x] Port `IPushSender` et adaptateur Web Push (VAPID) : envoi, une relance, suppression sur 404 / 410,
       notification de test ; logs sans endpoint ni identifiant
 - [ ] Déploiement : secrets VAPID dans `deploy/` et la documentation (PR soumise à l'accord du propriétaire)
 - [ ] Front : manifeste web et service worker minimal (réception push, clic vers la fiche véhicule)

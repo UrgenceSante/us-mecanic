@@ -10,6 +10,12 @@ public static class PushSubscriptionErrors
     public static readonly DomainError Disabled =
         DomainError.Conflict("push.disabled", "Les notifications sont désactivées : aucune clé VAPID n'est configurée sur le serveur.");
 
+    public static readonly DomainError Expired =
+        DomainError.NotFound("push_subscription.expired", "L'abonnement de cet appareil a expiré : il a été supprimé, réactivez les notifications.");
+
+    public static readonly DomainError DeliveryFailed =
+        DomainError.Conflict("push.delivery_failed", "Le service de notification n'a pas pu être joint : réessayez plus tard.");
+
     public static readonly DomainError EndpointRequired =
         new("push_subscription.endpoint_required", "L'adresse (endpoint) de l'abonnement est obligatoire.");
 

@@ -12,6 +12,7 @@ public class PushSubscriptionEndpointsTests : IClassFixture<ApiFactory>, IDispos
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
     private static readonly Uri Subscriptions = new("/api/push-subscriptions", UriKind.Relative);
     private static readonly Uri Current = new("/api/push-subscriptions/current", UriKind.Relative);
+    private static readonly Uri CurrentTest = new("/api/push-subscriptions/current/test", UriKind.Relative);
     private static readonly Uri PublicKeyUri = new("/api/push/vapid-public-key", UriKind.Relative);
 
     private readonly ApiFactory _disabledFactory;
@@ -70,6 +71,7 @@ public class PushSubscriptionEndpointsTests : IClassFixture<ApiFactory>, IDispos
         Assert.Equal(HttpStatusCode.Unauthorized, (await _anonymous.GetAsync(Subscriptions)).StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, (await _anonymous.PutAsJsonAsync(Subscriptions, Body(NewEndpoint()))).StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, (await _anonymous.PostAsJsonAsync(Current, new { endpoint = NewEndpoint() })).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await _anonymous.PostAsJsonAsync(CurrentTest, new { endpoint = NewEndpoint() })).StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, (await _anonymous.DeleteAsync(new Uri($"/api/push-subscriptions/{Guid.NewGuid()}", UriKind.Relative))).StatusCode);
     }
 
@@ -94,6 +96,37 @@ public class PushSubscriptionEndpointsTests : IClassFixture<ApiFactory>, IDispos
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
         Assert.Equal("push.disabled", await ErrorCodeAsync(response));
         Assert.Equal(HttpStatusCode.OK, (await _disabledClient.GetAsync(Subscriptions)).StatusCode);
+    }
+
+    [Fact]
+    public async Task La_notification_de_test_est_envoyee_a_l_appareil_abonne()
+    {
+        var endpoint = NewEndpoint();
+        await _client.PutAsJsonAsync(Subscriptions, Body(endpoint));
+
+        var response = await _client.PostAsJsonAsync(CurrentTest, new { endpoint });
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        Assert.Equal("Notification de test", Assert.Single(_enabled.Sender.Sent).Title);
+        var list = await _client.GetFromJsonAsync<List<SubscriptionDto>>(Subscriptions, Json);
+        Assert.Contains(list!, s => s.LastSuccessAt is not null);
+    }
+
+    [Fact]
+    public async Task La_notification_de_test_d_un_appareil_inconnu_renvoie_404()
+    {
+        var response = await _client.PostAsJsonAsync(CurrentTest, new { endpoint = NewEndpoint() });
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Sans_cle_configuree_la_notification_de_test_renvoie_409_push_disabled()
+    {
+        var response = await _disabledClient.PostAsJsonAsync(CurrentTest, new { endpoint = NewEndpoint() });
+
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        Assert.Equal("push.disabled", await ErrorCodeAsync(response));
     }
 
     [Fact]

@@ -78,6 +78,7 @@ public static class DependencyInjection
             PrivateKey = configuration[$"{PushOptions.SectionName}:PrivateKey"],
             Contact = configuration[$"{PushOptions.SectionName}:Contact"],
         });
+        services.AddSingleton<IPushSender, WebPushSender>();
         services.AddSingleton<IVehicleImportReader, CsvVehicleImportReader>();
 
         return services;
