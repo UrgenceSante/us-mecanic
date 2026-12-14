@@ -47,32 +47,14 @@ function App() {
               <Route path="/vehicle-types" element={<VehicleTypesPage />} />
               <Route path="/companies" element={<CompaniesPage />} />
               <Route path="/garages" element={<GaragesPage />} />
-              <Route
-                path="/document-categories"
-                element={<DocumentCategoriesPage />}
-              />
-              <Route
-                path="/expense-categories"
-                element={<ExpenseCategoriesPage />}
-              />
-              <Route
-                path="/problem-references"
-                element={<ProblemReferencesPage />}
-              />
+              <Route path="/document-categories" element={<DocumentCategoriesPage />} />
+              <Route path="/expense-categories" element={<ExpenseCategoriesPage />} />
+              <Route path="/problem-references" element={<ProblemReferencesPage />} />
               <Route path="/deadline-types" element={<DeadlineTypesPage />} />
-              <Route
-                path="/vehicles/:vehicleId"
-                element={<VehicleDetailPage />}
-              />
-              <Route
-                path="/problems/:problemId"
-                element={<ProblemDetailPage />}
-              />
+              <Route path="/vehicles/:vehicleId" element={<VehicleDetailPage />} />
+              <Route path="/problems/:problemId" element={<ProblemDetailPage />} />
               <Route path="/notifications" element={<NotificationsPage />} />
-              <Route
-                path="/notification-subscriptions"
-                element={<PushSubscriptionsPage />}
-              />
+              <Route path="/notification-subscriptions" element={<PushSubscriptionsPage />} />
               <Route path="/geoloc/:immat/:tripId" element={<GeolocPage />} />
             </Route>
 

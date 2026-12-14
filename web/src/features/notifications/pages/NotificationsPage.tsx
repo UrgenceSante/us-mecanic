@@ -14,7 +14,7 @@ export default function NotificationsPage() {
 
   return (
     <Stack gap={2} marginY={2}>
-      <PageTitle>Notifications</PageTitle>
+      <PageTitle>Mes notifications</PageTitle>
       {vapid.isLoading && (
         <CircularProgress
           aria-label="Chargement"

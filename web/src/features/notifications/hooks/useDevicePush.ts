@@ -1,3 +1,4 @@
+import { isAxiosError } from "axios";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   deleteCurrentSubscription,
@@ -8,8 +9,29 @@ import { pushKeys, useCurrentSubscription } from "../api/pushQueries";
 import type { BrowserSubscription, PushSettings } from "../types/push";
 import { urlBase64ToUint8Array } from "../../../shared/pwa/pushSupport";
 
+const SW_READY_TIMEOUT_MS = 10000;
+
+/** Service worker prêt, ou erreur claire au bout de 10 s (au lieu d'un chargement infini). */
+async function readyRegistration(): Promise<ServiceWorkerRegistration> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(
+      () =>
+        reject(
+          new Error("Le service worker n'est pas prêt. Rechargez la page."),
+        ),
+      SW_READY_TIMEOUT_MS,
+    );
+  });
+  try {
+    return await Promise.race([navigator.serviceWorker.ready, timeout]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function currentBrowserSubscription(): Promise<PushSubscription | null> {
-  const registration = await navigator.serviceWorker.ready;
+  const registration = await readyRegistration();
   return registration.pushManager.getSubscription();
 }
 
@@ -38,13 +60,16 @@ export function useDevicePush(enabled: boolean, publicKey: string | null) {
 
   const current = useCurrentSubscription(endpoint);
   const invalidate = () =>
-    queryClient.invalidateQueries({ queryKey: ["push"] });
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: ["push"] }),
+      queryClient.invalidateQueries({ queryKey: ["push-subscriptions"] }),
+    ]);
 
   const activate = useMutation({
     mutationFn: async (settings: PushSettings) => {
       if ((await Notification.requestPermission()) !== "granted")
         throw new PermissionDeniedError();
-      const registration = await navigator.serviceWorker.ready;
+      const registration = await readyRegistration();
       const sub =
         (await registration.pushManager.getSubscription()) ??
         (await registration.pushManager.subscribe({
@@ -73,7 +98,13 @@ export function useDevicePush(enabled: boolean, publicKey: string | null) {
     mutationFn: async () => {
       const sub = await currentBrowserSubscription();
       if (!sub) return;
-      await deleteCurrentSubscription(sub.endpoint);
+      try {
+        await deleteCurrentSubscription(sub.endpoint);
+      } catch (error) {
+        // 404 : déjà supprimé côté API, l'objectif est atteint.
+        if (!(isAxiosError(error) && error.response?.status === 404))
+          throw error;
+      }
       await sub.unsubscribe();
     },
     onSuccess: invalidate,
@@ -85,11 +116,17 @@ export function useDevicePush(enabled: boolean, publicKey: string | null) {
       if (!sub) throw new Error("Aucun abonnement sur cet appareil.");
       await sendTestNotification(sub.endpoint);
     },
+    // Un 404 (abonnement expiré) doit ramener l'écran à « Activer ».
+    onSettled: invalidate,
   });
 
   return {
     loading: browser.isLoading || (endpoint !== null && current.isLoading),
-    loadError: current.isError ? current.error : null,
+    loadError: browser.isError
+      ? browser.error
+      : current.isError
+        ? current.error
+        : null,
     /** Abonnement enregistré côté API pour cet appareil, sinon null. */
     subscription: endpoint !== null ? (current.data ?? null) : null,
     activate,

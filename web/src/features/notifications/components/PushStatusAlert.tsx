@@ -27,7 +27,10 @@ export default function PushStatusAlert({
       <GuidanceAlert
         severity="warning"
         title="Ce navigateur ne permet pas les notifications"
-      />
+      >
+        Utilisez Chrome, Edge ou Safari à jour ; sur iPhone, ajoutez l'appli à
+        l'écran d'accueil.
+      </GuidanceAlert>
     );
   }
   if (support === "ios-install") {

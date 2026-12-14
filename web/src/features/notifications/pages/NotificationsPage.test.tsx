@@ -64,6 +64,13 @@ const info = {
   companyIds: [],
 };
 
+function httpError(status: number, code: string) {
+  return Object.assign(new Error("http"), {
+    isAxiosError: true,
+    response: { status, data: { code } },
+  });
+}
+
 describe("NotificationsPage", () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -163,5 +170,41 @@ describe("NotificationsPage", () => {
     expect(
       await screen.findByText("Notifications désactivées sur le serveur"),
     ).toBeInTheDocument();
+  });
+
+  it("revient à « Activer » quand le test révèle un abonnement expiré", async () => {
+    stubBrowser(true);
+    api.getCurrentSubscription
+      .mockResolvedValueOnce(info)
+      .mockResolvedValue(null);
+    api.sendTestNotification.mockRejectedValue(
+      httpError(404, "push_subscription.expired"),
+    );
+    renderPage();
+    fireEvent.click(
+      await screen.findByRole("button", {
+        name: "Envoyer une notification de test",
+      }),
+    );
+    expect(
+      await screen.findByRole("button", { name: "Activer sur cet appareil" }),
+    ).toBeInTheDocument();
+    expect(snack.notifyError).toHaveBeenCalled();
+  });
+
+  it("désactive l'appareil même si l'API répond 404", async () => {
+    stubBrowser(true);
+    api.getCurrentSubscription.mockResolvedValue(info);
+    api.deleteCurrentSubscription.mockRejectedValue(
+      httpError(404, "push_subscription.not_found"),
+    );
+    renderPage();
+    fireEvent.click(
+      await screen.findByRole("button", {
+        name: "Désactiver sur cet appareil",
+      }),
+    );
+    await waitFor(() => expect(pushSub.unsubscribe).toHaveBeenCalled());
+    expect(snack.notifyError).not.toHaveBeenCalled();
   });
 });
