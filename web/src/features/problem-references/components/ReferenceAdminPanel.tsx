@@ -17,11 +17,14 @@ import BlockIcon from "@mui/icons-material/Block";
 import EditIcon from "@mui/icons-material/Edit";
 import { useState } from "react";
 import DeactivateDialog from "../../../shared/components/DeactivateDialog";
+import ReactivateButton from "../../../shared/components/ReactivateButton";
+import ReactivateDialog from "../../../shared/components/ReactivateDialog";
 import ErrorHandler from "../../../components/Utils/Error/ErrorHandler";
 import useNotifSnack from "../../../hooks/useNotifSnack";
 import {
   useCreateProblemReference,
   useDeactivateProblemReference,
+  useReactivateProblemReference,
   useProblemReferences,
   useRenameProblemReference,
 } from "../api/problemReferenceQueries";
@@ -37,11 +40,13 @@ export default function ReferenceAdminPanel({ config }: { config: ProblemReferen
   const { notifySuccess, notifyError } = useNotifSnack();
   const [editing, setEditing] = useState<Editing>(undefined);
   const [toDeactivate, setToDeactivate] = useState<ProblemReference | undefined>(undefined);
+  const [toReactivate, setToReactivate] = useState<ProblemReference | undefined>(undefined);
 
   const items = useProblemReferences(kind, true);
   const create = useCreateProblemReference(kind);
   const rename = useRenameProblemReference(kind);
   const deactivate = useDeactivateProblemReference(kind);
+  const reactivate = useReactivateProblemReference(kind);
 
   const mutation = editing ? rename : create;
 
@@ -65,6 +70,13 @@ export default function ReferenceAdminPanel({ config }: { config: ProblemReferen
       onSuccess: () => notifySuccess(`« ${item.name} » désactivé${config.feminine ? "e" : ""}`),
       onError: (error) => notifyError(problemReferenceErrorMessage(error, config)),
       onSettled: () => setToDeactivate(undefined),
+    });
+
+  const handleReactivate = (item: ProblemReference) =>
+    reactivate.mutate(item.id, {
+      onSuccess: () => notifySuccess(`« ${item.name} » réactivé${config.feminine ? "e" : ""}`),
+      onError: (error) => notifyError(problemReferenceErrorMessage(error, config)),
+      onSettled: () => setToReactivate(undefined),
     });
 
   return (
@@ -112,6 +124,9 @@ export default function ReferenceAdminPanel({ config }: { config: ProblemReferen
                         </IconButton>
                       </Tooltip>
                     )}
+                    {!item.isActive && (
+                      <ReactivateButton name={item.name} disabled={reactivate.isPending} onClick={() => setToReactivate(item)} />
+                    )}
                   </TableCell>
                 </TableRow>
               ))}
@@ -145,6 +160,16 @@ export default function ReferenceAdminPanel({ config }: { config: ProblemReferen
           submitting={deactivate.isPending}
           onConfirm={() => handleDeactivate(toDeactivate)}
           onClose={() => setToDeactivate(undefined)}
+        />
+      )}
+      {toReactivate && (
+        <ReactivateDialog
+          definite={config.definite}
+          feminine={config.feminine}
+          name={toReactivate.name}
+          submitting={reactivate.isPending}
+          onConfirm={() => handleReactivate(toReactivate)}
+          onClose={() => setToReactivate(undefined)}
         />
       )}
     </Stack>

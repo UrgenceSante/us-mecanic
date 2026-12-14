@@ -17,7 +17,7 @@ vi.mock("../api/vehicleDeadlinesApi", () => api);
 vi.mock("../../garages/api/garagesApi", () => garagesApi);
 vi.mock("../../deadline-types/api/deadlineTypesApi", () => typesApi);
 vi.mock("../../../hooks/useNotifSnack", () => ({
-  default: () => ({ notifySuccess: vi.fn(), notifyError: vi.fn() }),
+  default: () => ({ notifySuccess: vi.fn(), notifyError: vi.fn(), notifyWarning: vi.fn() }),
 }));
 
 function problem(code: string, title = "Erreur") {

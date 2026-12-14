@@ -47,6 +47,8 @@ public sealed class Company
 
     public void Deactivate() => IsActive = false;
 
+    public void Reactivate() => IsActive = true;
+
     /// <summary>
     /// Erreur à renvoyer si cette société est choisie comme propriétaire ou locataire alors qu'elle est inactive ;
     /// <c>null</c> si elle est acceptée. Les véhicules et locations qui la citent déjà ne sont pas concernés.

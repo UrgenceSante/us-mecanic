@@ -11,6 +11,9 @@ const messages: Record<string, string> = {
   "document.file_too_large": "Fichier trop volumineux (10 Mo maximum).",
   "document.file_type_unsupported": "Format non accepté : PDF, JPEG ou PNG uniquement.",
   "document_category.inactive": "Cette catégorie est désactivée : choisissez une catégorie active.",
+  "document.expense_not_attachable": "Cette dépense ne peut pas recevoir de facture (utilisation courante ou importée).",
+  "intervention.not_found": "Cette intervention n'existe plus.",
+  "expense.not_found": "Cette dépense n'existe plus.",
   "vehicle.not_found": "Ce véhicule n'existe plus.",
 };
 

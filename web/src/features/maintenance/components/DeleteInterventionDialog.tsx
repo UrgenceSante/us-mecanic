@@ -1,6 +1,7 @@
 import { Alert } from "@mui/material";
 import ConfirmDialog from "../../../shared/components/ConfirmDialog";
 import { formatDateOnly } from "../../vehicles/components/vehicleForm";
+import { withDocuments } from "../../documents/types/document";
 import type { Intervention } from "../types/intervention";
 
 interface DeleteInterventionDialogProps {
@@ -27,7 +28,7 @@ export default function DeleteInterventionDialog({
       onConfirm={onConfirm}
       onClose={onClose}
     >
-      Supprimer l'intervention du {formatDateOnly(intervention.date)} ({intervention.work}) ?
+      Supprimer l'intervention du {formatDateOnly(intervention.date)} ({intervention.work}){withDocuments(intervention.documentCount)} ?
       <Alert severity="warning" sx={{ marginTop: 2 }}>
         Les échéances réalisées par cette intervention ne seront pas recalculées et le relevé kilométrique est conservé.
       </Alert>

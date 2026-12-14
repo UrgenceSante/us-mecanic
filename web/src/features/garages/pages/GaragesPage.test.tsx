@@ -8,6 +8,7 @@ const api = vi.hoisted(() => ({
   createGarage: vi.fn(),
   renameGarage: vi.fn(),
   deactivateGarage: vi.fn(),
+  reactivateGarage: vi.fn(),
 }));
 vi.mock("../api/garagesApi", () => api);
 vi.mock("../../../hooks/useNotifSnack", () => ({
@@ -80,5 +81,17 @@ describe("GaragesPage", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Désactiver" }));
 
     await waitFor(() => expect(api.deactivateGarage).toHaveBeenCalledWith("g1"));
+  });
+
+  it("réactive une valeur désactivée après confirmation", async () => {
+    api.reactivateGarage.mockResolvedValue({ id: "g2", name: "Ancien garage", isActive: true });
+    renderPage();
+    await screen.findByText("Ancien garage");
+
+    fireEvent.click(screen.getByRole("button", { name: "Réactiver Ancien garage" }));
+    expect(api.reactivateGarage).not.toHaveBeenCalled();
+    fireEvent.click(await screen.findByRole("button", { name: "Réactiver" }));
+
+    await waitFor(() => expect(api.reactivateGarage).toHaveBeenCalledWith("g2"));
   });
 });

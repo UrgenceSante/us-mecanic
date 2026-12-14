@@ -8,6 +8,7 @@ const api = vi.hoisted(() => ({
   createDocumentCategory: vi.fn(),
   renameDocumentCategory: vi.fn(),
   deactivateDocumentCategory: vi.fn(),
+  reactivateDocumentCategory: vi.fn(),
 }));
 vi.mock("../api/documentCategoriesApi", () => api);
 vi.mock("../../../hooks/useNotifSnack", () => ({
@@ -127,5 +128,26 @@ describe("DocumentCategoriesPage", () => {
     renderPage();
 
     expect(await screen.findByText("Aucune catégorie.")).toBeInTheDocument();
+  });
+
+  it("réactive une valeur désactivée après confirmation", async () => {
+    api.reactivateDocumentCategory.mockResolvedValue({ id: "c2", name: "Ancienne catégorie", isActive: true });
+    renderPage();
+    await screen.findByText("Ancienne catégorie");
+
+    fireEvent.click(screen.getByRole("button", { name: "Réactiver Ancienne catégorie" }));
+    expect(api.reactivateDocumentCategory).not.toHaveBeenCalled();
+    fireEvent.click(await screen.findByRole("button", { name: "Réactiver" }));
+
+    await waitFor(() => expect(api.reactivateDocumentCategory).toHaveBeenCalledWith("c2"));
+  });
+
+  it("propose « Réactiver » sur les cartes mobiles des valeurs désactivées uniquement", async () => {
+    mockMatchMedia(true);
+    renderPage();
+
+    await screen.findAllByTestId("list-card");
+    expect(screen.getByRole("button", { name: "Réactiver Ancienne catégorie" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Réactiver Carte grise" })).not.toBeInTheDocument();
   });
 });

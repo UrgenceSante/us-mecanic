@@ -4,9 +4,11 @@ import { IconButton, Paper, Stack, Typography } from "@mui/material";
 import Amount from "../../../shared/components/Amount";
 import ExpenseStatusChips from "./ExpenseStatusChips";
 import { formatDateOnly } from "../../vehicles/components/vehicleForm";
-import { isManualExpense, type Expense } from "../types/expense";
+import InvoiceActions from "../../documents/components/InvoiceActions";
+import { canAttachInvoice, isManualExpense, type Expense } from "../types/expense";
 
 interface ExpenseCardsProps {
+  vehicleId: string;
   expenses: Expense[];
   /** Faux : véhicule sorti du parc, aucune action. */
   editable: boolean;
@@ -17,7 +19,7 @@ interface ExpenseCardsProps {
 const touchTarget = { width: 44, height: 44 };
 
 /** Rendu mobile : une dépense par carte empilée. */
-export default function ExpenseCards({ expenses, editable, onEdit, onDelete }: ExpenseCardsProps) {
+export default function ExpenseCards({ vehicleId, expenses, editable, onEdit, onDelete }: ExpenseCardsProps) {
   return (
     <Stack gap={1}>
       {expenses.map((expense) => (
@@ -36,6 +38,13 @@ export default function ExpenseCards({ expenses, editable, onEdit, onDelete }: E
                   {expense.label}
                 </Typography>
               )}
+              <InvoiceActions
+                vehicleId={vehicleId}
+                target={{ kind: "expense", id: expense.id }}
+                date={formatDateOnly(expense.date)}
+                documentCount={expense.documentCount}
+                canAdd={canAttachInvoice(expense)}
+              />
             </Stack>
             {editable && isManualExpense(expense) && (
               <Stack direction="row" sx={{ marginTop: -0.5, marginRight: -0.5 }}>

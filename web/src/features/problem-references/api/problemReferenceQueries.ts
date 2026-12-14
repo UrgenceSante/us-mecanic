@@ -3,7 +3,7 @@ import type { ProblemReferenceKind } from "../types/problemReference";
 import { problemReferenceConfig } from "./referenceConfigs";
 import {
   createProblemReference,
-  deactivateProblemReference,
+  deactivateProblemReference, reactivateProblemReference,
   listProblemReferences,
   renameProblemReference,
 } from "./problemReferencesApi";
@@ -46,4 +46,10 @@ export function useDeactivateProblemReference(kind: ProblemReferenceKind) {
   const { route } = problemReferenceConfig(kind);
   const onSuccess = useInvalidate(kind);
   return useMutation({ mutationFn: (id: string) => deactivateProblemReference(route, id), onSuccess });
+}
+
+export function useReactivateProblemReference(kind: ProblemReferenceKind) {
+  const { route } = problemReferenceConfig(kind);
+  const onSuccess = useInvalidate(kind);
+  return useMutation({ mutationFn: (id: string) => reactivateProblemReference(route, id), onSuccess });
 }

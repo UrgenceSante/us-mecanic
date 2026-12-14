@@ -14,7 +14,7 @@ interface DeactivateDialogProps {
   onClose: () => void;
 }
 
-/** Confirmation de désactivation d'une valeur de référentiel (pas de réactivation possible depuis l'écran). */
+/** Confirmation de désactivation d'une valeur de référentiel (la réactivation passe par `ReactivateDialog`). */
 export default function DeactivateDialog({ definite, name, feminine = false, detail, submitting, onConfirm, onClose }: DeactivateDialogProps) {
   return (
     <ConfirmDialog

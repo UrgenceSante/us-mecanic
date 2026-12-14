@@ -81,6 +81,7 @@ public class CompleteVehicleDeadlineTests
         Assert.Equal((date, 21_000), (intervention.Date, intervention.Kilometers));
         Assert.Equal(_clock.Now, intervention.RecordedAt);
         Assert.Null(intervention.GarageId);
+        Assert.Equal(intervention.Id, result.Value.InterventionId);
     }
 
     [Fact]

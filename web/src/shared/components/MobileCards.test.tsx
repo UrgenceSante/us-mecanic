@@ -196,7 +196,7 @@ describe("repli en cartes sur mobile", () => {
     };
     const onEdit = vi.fn();
     render(
-      <DeadlineTypeCards types={[type]} deactivating={false} onEdit={onEdit} onAssign={vi.fn()} onDeactivate={vi.fn()} />,
+      <DeadlineTypeCards types={[type]} deactivating={false} onEdit={onEdit} onAssign={vi.fn()} onDeactivate={vi.fn()} reactivating={false} onReactivate={vi.fn()} />,
     );
     expect(screen.getByText("12 mois")).toBeInTheDocument();
     expect(screen.queryByText(/Seuils/)).not.toBeInTheDocument();

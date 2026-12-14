@@ -46,6 +46,8 @@ public sealed class VehicleType
 
     public void Deactivate() => IsActive = false;
 
+    public void Reactivate() => IsActive = true;
+
     /// <summary>Nettoie et valide un nom (obligatoire, longueur maximale) avant création ou renommage.</summary>
     public static Result<string> NormalizeName(string? name)
     {

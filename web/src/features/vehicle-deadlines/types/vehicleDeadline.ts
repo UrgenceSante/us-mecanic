@@ -15,6 +15,8 @@ export interface VehicleDeadline {
   isClosed: boolean;
   /** Null pour une échéance close. */
   status: DeadlineStatus | null;
+  /** Seulement dans la réponse d'une réalisation : l'intervention créée. */
+  interventionId?: string | null;
 }
 
 export interface VehicleDeadlineInput {

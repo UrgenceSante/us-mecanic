@@ -8,6 +8,7 @@ const api = vi.hoisted(() => ({
   createDeadlineType: vi.fn(),
   updateDeadlineType: vi.fn(),
   deactivateDeadlineType: vi.fn(),
+  reactivateDeadlineType: vi.fn(),
   getDeadlineThresholds: vi.fn(),
   updateDeadlineThresholds: vi.fn(),
 }));
@@ -133,5 +134,17 @@ describe("DeadlineTypesPage", () => {
     await waitFor(() =>
       expect(api.updateDeadlineThresholds).toHaveBeenCalledWith({ dueSoonDays: 45, dueSoonKm: 2000 }),
     );
+  });
+
+  it("réactive une valeur désactivée après confirmation", async () => {
+    api.reactivateDeadlineType.mockResolvedValue({ id: "t2", name: "Contrôle initial", isActive: true });
+    renderPage();
+    await screen.findByText("Contrôle initial");
+
+    fireEvent.click(screen.getByRole("button", { name: "Réactiver Contrôle initial" }));
+    expect(api.reactivateDeadlineType).not.toHaveBeenCalled();
+    fireEvent.click(await screen.findByRole("button", { name: "Réactiver" }));
+
+    await waitFor(() => expect(api.reactivateDeadlineType).toHaveBeenCalledWith("t2"));
   });
 });

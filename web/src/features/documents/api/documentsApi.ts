@@ -1,25 +1,44 @@
 import { isAxiosError } from "axios";
 import { apiClient } from "../../../api/client";
-import type { DocumentUpload, VehicleDocument } from "../types/document";
+import type { DocumentUpload, InvoiceTarget, VehicleDocument } from "../types/document";
 
 /** Un envoi de 10 Mo sur une connexion mobile dépasse le délai par défaut du client. */
 const TRANSFER_TIMEOUT_MS = 120000;
 
 const base = (vehicleId: string) => `api/vehicles/${vehicleId}/documents`;
 
-export async function listDocuments(vehicleId: string, categoryId: string | null): Promise<VehicleDocument[]> {
-  const { data } = await apiClient.get<VehicleDocument[]>(base(vehicleId), {
-    params: categoryId ? { categoryId } : undefined,
-  });
+const invoicesBase = (vehicleId: string, target: InvoiceTarget) =>
+  `api/vehicles/${vehicleId}/${target.kind === "intervention" ? "interventions" : "expenses"}/${target.id}/invoices`;
+
+/** `categoryId` et `invoicesOnly` ne se combinent pas : l'API refuse ce cas (une facture n'a pas de catégorie). */
+export async function listDocuments(vehicleId: string, categoryId: string | null, invoicesOnly = false): Promise<VehicleDocument[]> {
+  const params = invoicesOnly ? { invoicesOnly: true } : categoryId ? { categoryId } : undefined;
+  const { data } = await apiClient.get<VehicleDocument[]>(base(vehicleId), { params });
   return data;
 }
 
-export async function addDocument(vehicleId: string, upload: DocumentUpload): Promise<VehicleDocument> {
+function uploadForm(upload: DocumentUpload): FormData {
   const form = new FormData();
   form.append("file", upload.file);
-  form.append("categoryId", upload.categoryId);
+  if (upload.categoryId) form.append("categoryId", upload.categoryId);
   if (upload.label.trim() !== "") form.append("label", upload.label.trim());
-  const { data } = await apiClient.post<VehicleDocument>(base(vehicleId), form, { timeout: TRANSFER_TIMEOUT_MS });
+  return form;
+}
+
+export async function addDocument(vehicleId: string, upload: DocumentUpload): Promise<VehicleDocument> {
+  const { data } = await apiClient.post<VehicleDocument>(base(vehicleId), uploadForm(upload), { timeout: TRANSFER_TIMEOUT_MS });
+  return data;
+}
+
+export async function listInvoices(vehicleId: string, target: InvoiceTarget): Promise<VehicleDocument[]> {
+  const { data } = await apiClient.get<VehicleDocument[]>(invoicesBase(vehicleId, target));
+  return data;
+}
+
+export async function addInvoice(vehicleId: string, target: InvoiceTarget, upload: DocumentUpload): Promise<VehicleDocument> {
+  const { data } = await apiClient.post<VehicleDocument>(invoicesBase(vehicleId, target), uploadForm(upload), {
+    timeout: TRANSFER_TIMEOUT_MS,
+  });
   return data;
 }
 

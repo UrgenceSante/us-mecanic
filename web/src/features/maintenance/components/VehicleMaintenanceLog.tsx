@@ -98,6 +98,7 @@ export default function VehicleMaintenanceLog({ vehicleId, status, currentMileag
         {interventions.data?.length === 0 && <Typography color="text.secondary">Aucune intervention.</Typography>}
         {interventions.data && interventions.data.length > 0 && (
           <InterventionList
+            vehicleId={vehicleId}
             interventions={interventions.data}
             onDelete={actions.delete}
             onEditAmount={actions.editAmount}

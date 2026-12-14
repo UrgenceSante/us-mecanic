@@ -97,7 +97,7 @@ describe("VehicleDocuments", () => {
     await screen.findByText("Carte grise 2026");
     fireEvent.mouseDown(screen.getByRole("combobox", { name: "Catégorie" }));
     fireEvent.click(await screen.findByRole("option", { name: "Photo" }));
-    await waitFor(() => expect(api.listDocuments).toHaveBeenLastCalledWith("v1", "c2"));
+    await waitFor(() => expect(api.listDocuments).toHaveBeenLastCalledWith("v1", "c2", false));
   });
 
   it("ajoute un fichier avec catégorie et libellé", async () => {
@@ -161,7 +161,8 @@ describe("VehicleDocuments", () => {
     api.deleteDocument.mockResolvedValue(undefined);
     renderSection();
     fireEvent.click(await screen.findByRole("button", { name: "Supprimer Carte grise 2026" }));
-    expect(screen.getByText(/Supprimer « Carte grise 2026 » \? Cette action est définitive\./)).toBeTruthy();
+    expect(screen.getByText(/Supprimer « Carte grise 2026 » \?/)).toBeTruthy();
+    expect(screen.getByText("Cette action est définitive.")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Supprimer" }));
     await waitFor(() => expect(api.deleteDocument).toHaveBeenCalledWith("v1", "d1"));
   });

@@ -1,6 +1,7 @@
 import { Alert, Button, Stack, Typography } from "@mui/material";
 import { useMemo, useState } from "react";
 import useNotifSnack from "../../../hooks/useNotifSnack";
+import { RECEIPT_FAILED_DURATION_MS, receiptFailedMessage } from "../../vehicle-deadlines/api/completeWithReceipt";
 import { completionFlow } from "../../vehicle-deadlines/api/completionFlow";
 import { deadlineErrorMessage } from "../../vehicle-deadlines/api/vehicleDeadlineErrors";
 import { useCompleteVehicleDeadline } from "../../vehicle-deadlines/api/vehicleDeadlineQueries";
@@ -31,7 +32,7 @@ function toVehicleDeadline(d: DashboardDeadline): VehicleDeadline {
 }
 
 export default function DashboardDeadlines() {
-  const { notifySuccess } = useNotifSnack();
+  const { notifySuccess, notifyWarning } = useNotifSnack();
   const [filter, setFilter] = useState<DashboardFilter>(emptyDashboardFilter);
   const [completing, setCompleting] = useState<DashboardDeadline | null>(null);
   const deadlines = useDashboardDeadlines(filter);
@@ -47,10 +48,11 @@ export default function DashboardDeadlines() {
     setCompleting(null);
     complete.reset();
   };
-  const submit = (input: DeadlineCompletionInput) =>
-    complete.mutate(input, {
-      onSuccess: () => {
-        notifySuccess("Échéance réalisée");
+  const submit = (input: DeadlineCompletionInput, receipt: File | null) =>
+    complete.mutate({ input, receipt }, {
+      onSuccess: ({ receiptFailed }) => {
+        if (receiptFailed) notifyWarning(receiptFailedMessage(completing?.vehicle.licensePlate), RECEIPT_FAILED_DURATION_MS);
+        else notifySuccess("Échéance réalisée");
         close();
       },
     });

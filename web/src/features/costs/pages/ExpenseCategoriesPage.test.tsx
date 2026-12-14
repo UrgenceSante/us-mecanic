@@ -8,6 +8,7 @@ const api = vi.hoisted(() => ({
   createExpenseCategory: vi.fn(),
   renameExpenseCategory: vi.fn(),
   deactivateExpenseCategory: vi.fn(),
+  reactivateExpenseCategory: vi.fn(),
 }));
 vi.mock("../api/expenseCategoriesApi", () => api);
 vi.mock("../../../hooks/useNotifSnack", () => ({
@@ -93,5 +94,17 @@ describe("ExpenseCategoriesPage", () => {
     fireEvent.click(screen.getByRole("button", { name: "Désactiver" }));
 
     await waitFor(() => expect(api.deactivateExpenseCategory).toHaveBeenCalledWith("c1"));
+  });
+
+  it("réactive une valeur désactivée après confirmation", async () => {
+    api.reactivateExpenseCategory.mockResolvedValue({ id: "c2", name: "Ancienne", isActive: true });
+    renderPage();
+    await screen.findByText("Ancienne");
+
+    fireEvent.click(screen.getByRole("button", { name: "Réactiver Ancienne" }));
+    expect(api.reactivateExpenseCategory).not.toHaveBeenCalled();
+    fireEvent.click(await screen.findByRole("button", { name: "Réactiver" }));
+
+    await waitFor(() => expect(api.reactivateExpenseCategory).toHaveBeenCalledWith("c2"));
   });
 });

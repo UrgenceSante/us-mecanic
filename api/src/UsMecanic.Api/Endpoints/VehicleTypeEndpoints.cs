@@ -31,6 +31,10 @@ internal static class VehicleTypeEndpoints
                 (await useCase.ExecuteAsync(id, ct)).ToOk())
             .WithSummary("Désactive un type de véhicule (il n'est plus proposé mais reste affiché sur les véhicules)");
 
+        types.MapPost("/{id:guid}/reactivate", async (Guid id, ReactivateVehicleType useCase, CancellationToken ct) =>
+                (await useCase.ExecuteAsync(id, ct)).ToOk())
+            .WithSummary("Réactive une valeur désactivée (idempotent : sans effet si déjà active)");
+
         return app;
     }
 }

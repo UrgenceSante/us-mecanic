@@ -22,3 +22,8 @@ export async function deactivateGarage(id: string): Promise<Garage> {
   const { data } = await apiClient.post<Garage>(`${BASE}/${id}/deactivate`);
   return data;
 }
+
+export async function reactivateGarage(id: string): Promise<Garage> {
+  const { data } = await apiClient.post<Garage>(`${BASE}/${id}/reactivate`);
+  return data;
+}

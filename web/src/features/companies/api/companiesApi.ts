@@ -22,3 +22,8 @@ export async function deactivateCompany(id: string): Promise<Company> {
   const { data } = await apiClient.post<Company>(`${BASE}/${id}/deactivate`);
   return data;
 }
+
+export async function reactivateCompany(id: string): Promise<Company> {
+  const { data } = await apiClient.post<Company>(`${BASE}/${id}/reactivate`);
+  return data;
+}

@@ -4,7 +4,7 @@ import { vehicleDeadlineKeys } from "../../vehicle-deadlines/api/vehicleDeadline
 import {
   assignDeadlineType,
   createDeadlineType,
-  deactivateDeadlineType,
+  deactivateDeadlineType, reactivateDeadlineType,
   getDeadlineThresholds,
   listDeadlineTypes,
   updateDeadlineThresholds,
@@ -56,6 +56,11 @@ export function useUpdateDeadlineType() {
 export function useDeactivateDeadlineType() {
   const onSuccess = useInvalidateTypes();
   return useMutation({ mutationFn: (id: string) => deactivateDeadlineType(id), onSuccess });
+}
+
+export function useReactivateDeadlineType() {
+  const onSuccess = useInvalidateTypes();
+  return useMutation({ mutationFn: (id: string) => reactivateDeadlineType(id), onSuccess });
 }
 
 /** L'ajout en lot crée des échéances : on invalide celles des véhicules et le tableau de bord. */
