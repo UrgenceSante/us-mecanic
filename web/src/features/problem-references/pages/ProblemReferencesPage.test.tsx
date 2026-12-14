@@ -39,7 +39,7 @@ describe("ProblemReferencesPage", () => {
 
     expect(await screen.findByText("Ancienne")).toBeInTheDocument();
     expect(api.listProblemReferences).toHaveBeenCalledWith("api/problem-natures", true);
-    expect(screen.getByText("Désactivé")).toBeInTheDocument();
+    expect(screen.getByText("Désactivée")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Désactiver Panne" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Désactiver Ancienne" })).not.toBeInTheDocument();
   });
@@ -104,5 +104,20 @@ describe("ProblemReferencesPage", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Réactiver" }));
 
     await waitFor(() => expect(api.reactivateProblemReference).toHaveBeenCalledWith("api/problem-natures", "n2"));
+  });
+
+  it("garde le dialogue ouvert et affiche l'erreur quand la désactivation échoue", async () => {
+    api.deactivateProblemReference.mockRejectedValue({
+      isAxiosError: true,
+      response: { data: { code: "problem_nature.not_found" } },
+    });
+    renderPage();
+    await screen.findByText("Panne");
+
+    fireEvent.click(screen.getByRole("button", { name: "Désactiver Panne" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Désactiver" }));
+
+    expect(await screen.findByRole("alert")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Annuler" })).toBeInTheDocument();
   });
 });

@@ -3,7 +3,7 @@ import { Link, useLocation } from "react-router";
 import { Box, Button, Menu, MenuItem } from "@mui/material";
 import ArrowDropDownIcon from "@mui/icons-material/ArrowDropDown";
 import {
-  adminNavItems,
+  adminMenuItems,
   isNavItemActive,
   mainNavItems,
 } from "./navigationConfig";
@@ -11,7 +11,7 @@ import {
 export default function DesktopNav() {
   const { pathname } = useLocation();
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
-  const adminActive = adminNavItems.some((i) => isNavItemActive(i, pathname));
+  const adminActive = adminMenuItems.some((i) => isNavItemActive(i, pathname));
 
   return (
     <Box component="nav" aria-label="Navigation principale" display="flex">
@@ -49,7 +49,7 @@ export default function DesktopNav() {
         open={Boolean(anchorEl)}
         onClose={() => setAnchorEl(null)}
       >
-        {adminNavItems.map((item) => (
+        {adminMenuItems.map((item) => (
           <MenuItem
             key={item.to}
             component={Link}

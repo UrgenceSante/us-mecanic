@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { AxiosError, type AxiosResponse, type InternalAxiosRequestConfig } from "axios";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -70,11 +70,11 @@ function apiError(status: number, code: string, title: string) {
   return new AxiosError(title, "ERR", {} as InternalAxiosRequestConfig, null, response);
 }
 
-function renderPage() {
+function renderPage(state?: unknown) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
     <QueryClientProvider client={client}>
-      <MemoryRouter initialEntries={["/problems/p1"]}>
+      <MemoryRouter initialEntries={[{ pathname: "/problems/p1", state }]}>
         <Routes>
           <Route path="/problems/:problemId" element={<ProblemDetailPage />} />
         </Routes>
@@ -111,6 +111,20 @@ describe("ProblemDetailPage - analyse", () => {
     expect(screen.getByText("Signalé")).toBeInTheDocument();
     expect(await screen.findByRole("link", { name: "AB-123-CD" })).toHaveAttribute("href", "/vehicles/v1");
     expect(screen.queryByRole("button", { name: "Ajouter une action" })).not.toBeInTheDocument();
+  });
+
+  it("titre la page avec la description du problème et propose « Analyser » sur un problème signalé", async () => {
+    renderPage();
+    expect(await screen.findByRole("heading", { level: 1, name: "Problème : Freins HS" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Analyser" })).toBeInTheDocument();
+  });
+
+  it("revient au tableau de bord par défaut, ou à la fiche véhicule si l'on en vient", async () => {
+    renderPage();
+    expect(await screen.findByRole("link", { name: "Tableau de bord" })).toHaveAttribute("href", "/");
+    cleanup();
+    renderPage({ origin: { to: "/vehicles/v1", label: "Fiche du véhicule" } });
+    expect(await screen.findByRole("link", { name: "Fiche du véhicule" })).toHaveAttribute("href", "/vehicles/v1");
   });
 
   it("envoie l'analyse avec des listes limitées aux valeurs actives puis affiche le problème analysé", async () => {

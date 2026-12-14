@@ -1,7 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   createExpenseCategory,
-  deactivateExpenseCategory, reactivateExpenseCategory,
+  deactivateExpenseCategory,
+  reactivateExpenseCategory,
   listExpenseCategories,
   renameExpenseCategory,
 } from "./expenseCategoriesApi";
