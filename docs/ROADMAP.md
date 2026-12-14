@@ -134,7 +134,7 @@ quotidiennes (échéances, actions en retard), sans doublon.
 - [ ] Port `IPushSender` et adaptateur Web Push (VAPID) : envoi, une relance, suppression sur 404 / 410,
       notification de test ; logs sans endpoint ni identifiant
 - [ ] Déploiement : secrets VAPID dans `deploy/` et la documentation (PR soumise à l'accord du propriétaire)
-- [ ] Front : manifeste web et service worker minimal (réception push, clic vers la fiche véhicule)
+- [x] Front : manifeste web et service worker minimal (réception push, clic vers la fiche véhicule)
 - [ ] Écran « Notifications » : activer / désactiver sur cet appareil, libellé, filtres, test ; retrait de
       l'écran historique `components/Subscription/` (même URL)
 - [ ] Écran d'administration des appareils abonnés (liste, suppression)
