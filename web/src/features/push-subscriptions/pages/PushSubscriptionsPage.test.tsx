@@ -57,6 +57,21 @@ describe("PushSubscriptionsPage", () => {
     expect(screen.getByText(/Supprimer l'appareil « Téléphone de Marie » \?/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Supprimer" }));
     await waitFor(() => expect(api.deletePushSubscription).toHaveBeenCalledWith("s1"));
+    await waitFor(() => expect(api.listPushSubscriptions).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  });
+
+  it("affiche une erreur quand le chargement des appareils échoue", async () => {
+    api.listPushSubscriptions.mockRejectedValue(new Error("boom"));
+    renderPage();
+    expect(await screen.findAllByRole("alert")).not.toHaveLength(0);
+    expect(screen.queryByText("Téléphone de Marie")).not.toBeInTheDocument();
+  });
+
+  it("affiche une erreur quand le chargement des sociétés échoue", async () => {
+    companiesApi.listCompanies.mockRejectedValue(new Error("boom"));
+    renderPage();
+    expect(await screen.findByText(/sociétés n'ont pas pu être chargées/)).toBeInTheDocument();
   });
 
   it("indique la liste vide", async () => {

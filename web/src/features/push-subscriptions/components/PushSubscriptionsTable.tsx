@@ -29,9 +29,9 @@ function DeleteButton({ subscription, onDelete }: { subscription: PushSubscripti
 export default function PushSubscriptionsTable({ subscriptions, companyNames, empty, onDelete }: Props) {
   const mobile = useBelow("sm");
   if (mobile) {
+    if (subscriptions.length === 0) return <Typography>{empty}</Typography>;
     return (
       <Stack gap={1} role="list" aria-label="Appareils abonnés">
-        {subscriptions.length === 0 && <Typography>{empty}</Typography>}
         {subscriptions.map((s) => (
           <ListCard key={s.id}>
             <Stack gap={0.5}>

@@ -41,7 +41,10 @@ export default function PushSubscriptionsPage() {
       </Alert>
       {subscriptions.isPending && <CircularProgress aria-label="Chargement" sx={{ alignSelf: "center" }} />}
       {subscriptions.isError && <Alert severity="error">{problemMessage(subscriptions.error)}</Alert>}
-      {subscriptions.data && (
+      {companies.isError && (
+        <Alert severity="error">Les sociétés n'ont pas pu être chargées : {problemMessage(companies.error)}</Alert>
+      )}
+      {subscriptions.data && !companies.isError && (
         <PushSubscriptionsTable
           subscriptions={subscriptions.data}
           companyNames={companyNames}
