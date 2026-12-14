@@ -200,3 +200,25 @@ Chaque environnement a sa propre base PostgreSQL (conteneur `db`, non exposé, d
 `us-mecanic-<env>_db-data`). Renseigner `DB_PASSWORD` dans `.env.<env>` avant le premier démarrage,
 ainsi que `APP_API_URL` (URL publique de l'API) et `API_CORS_ORIGIN` (URL du front) pour que le front
 puisse joindre l'API.
+
+## Notifications push (VAPID)
+
+Les notifications push web (phase 7) exigent une paire de clés VAPID, générée une seule fois par environnement :
+
+```bash
+npx web-push generate-vapid-keys
+```
+
+Renseigner dans `deploy/.env.<env>` (fichier du serveur, jamais dans le dépôt) :
+
+| Variable | Rôle | API (`Push:*`) |
+|---|---|---|
+| `PUSH_VAPID_PUBLIC_KEY` | clé publique (lue aussi par le front via l'API) | `Push:PublicKey` |
+| `PUSH_VAPID_PRIVATE_KEY` | clé privée, secret | `Push:PrivateKey` |
+| `PUSH_CONTACT` | contact du service, `mailto:adresse@exemple.fr` ; obligatoire en prod (`redeploy.sh` refuse sinon) | `Push:Contact` |
+| `PUSH_DAILY_RUN_AT` | heure du traitement quotidien des alertes, `HH:mm` Europe/Paris (défaut `07:00`) | `Push:DailyRunAt` |
+| `PUSH_DAILY_RUN_ENABLED` | `false` désactive le traitement quotidien (défaut `true`) | `Push:DailyRunEnabled` |
+
+Sans clés VAPID, les notifications sont désactivées : l'API démarre normalement et l'écran de préférences l'indique.
+Changer la paire invalide les abonnements existants (les utilisateurs devront se réabonner). Puis `./redeploy.sh <env>`.
+Le service worker (`/sw.js`) et le manifeste (`/manifest.webmanifest`) sont servis avec `Cache-Control: no-store`.

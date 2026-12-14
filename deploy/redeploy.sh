@@ -20,6 +20,16 @@ if [[ ! -f "$ENV_FILE" ]]; then
   exit 1
 fi
 
+# Prod : si les notifications push sont activées (clés VAPID), le contact mailto: du service est obligatoire
+if [[ "$ENV_NAME" == "prod" ]]; then
+  vapid_key="$(grep -E '^PUSH_VAPID_PUBLIC_KEY=.+' "$ENV_FILE" || true)"
+  contact="$(grep -E '^PUSH_CONTACT=mailto:.+' "$ENV_FILE" || true)"
+  if [[ -n "$vapid_key" && -z "$contact" ]]; then
+    echo "❌ PUSH_CONTACT (mailto:...) obligatoire en prod quand PUSH_VAPID_PUBLIC_KEY est renseignée" >&2
+    exit 1
+  fi
+fi
+
 export IMAGE_TAG_OVERRIDE="$TAG"
 compose() {
   if [[ -n "$IMAGE_TAG_OVERRIDE" ]]; then
