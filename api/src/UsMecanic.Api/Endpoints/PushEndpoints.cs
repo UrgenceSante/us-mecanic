@@ -57,6 +57,13 @@ internal static class PushEndpoints
                 (await useCase.ExecuteAsync(request.Endpoint, ct)).ToOk())
             .WithSummary("Lit l'abonnement de cet appareil (POST : l'endpoint ne doit pas figurer dans l'URL)");
 
+        group.MapPost("/current/test", async (DeviceRequest request, SendTestPush useCase, CancellationToken ct) =>
+            {
+                var result = await useCase.ExecuteAsync(request.Endpoint, ct);
+                return result.IsSuccess ? TypedResults.NoContent() : result.Error!.ToProblem();
+            })
+            .WithSummary("Envoie « Notification de test » à cet appareil (endpoint dans le corps) ; 409 push.disabled sans clé VAPID");
+
         group.MapDelete("/current", async ([FromBody] DeviceRequest request, DeletePushSubscription useCase, CancellationToken ct) =>
             {
                 var result = await useCase.ExecuteByEndpointAsync(request.Endpoint, ct);
