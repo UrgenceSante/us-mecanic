@@ -37,6 +37,13 @@ function stubMobile(matches: boolean) {
   }));
 }
 
+function stubTouch(coarse: boolean) {
+  vi.stubGlobal("matchMedia", (query: string) => ({
+    matches: coarse && query.includes("pointer: coarse"), media: query,
+    addEventListener: vi.fn(), removeEventListener: vi.fn(), addListener: vi.fn(), removeListener: vi.fn(),
+  }));
+}
+
 beforeEach(() => {
   vi.resetAllMocks();
   api.listDocuments.mockResolvedValue([doc, unnamed]);
@@ -149,14 +156,6 @@ describe("VehicleDocuments", () => {
     expect(screen.getByText(/contrat\.pdf/)).toBeTruthy();
   });
 
-  it("propose la prise de photo sur mobile seulement", async () => {
-    stubMobile(true);
-    renderSection();
-    await openAddDialog();
-    expect(screen.getByRole("button", { name: "Prendre une photo" })).toBeTruthy();
-    expect(screen.getByTestId("document-camera-input").getAttribute("capture")).toBe("environment");
-  });
-
   it("supprime après confirmation qui nomme le document", async () => {
     api.deleteDocument.mockResolvedValue(undefined);
     renderSection();
@@ -225,5 +224,29 @@ describe("VehicleDocuments", () => {
     await waitFor(() => expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:dl"), { timeout: 3000 });
     expect(click).toHaveBeenCalled();
     click.mockRestore();
+  });
+});
+
+describe("DocumentFilePicker dans le dialogue d'ajout", () => {
+  it("affiche l'aide sur les formats dès l'ouverture du dialogue", async () => {
+    renderSection();
+    await openAddDialog();
+    expect(screen.getByText("PDF, JPEG ou PNG, 10 Mo max")).toBeTruthy();
+  });
+
+  it("ne propose pas la prise de photo sans écran tactile", async () => {
+    stubTouch(false);
+    renderSection();
+    await openAddDialog();
+    expect(screen.queryByRole("button", { name: "Prendre une photo" })).toBeNull();
+    expect(screen.queryByTestId("document-camera-input")).toBeNull();
+  });
+
+  it("propose la prise de photo sur appareil tactile", async () => {
+    stubTouch(true);
+    renderSection();
+    await openAddDialog();
+    expect(screen.getByRole("button", { name: "Prendre une photo" })).toBeTruthy();
+    expect(screen.getByTestId("document-camera-input").getAttribute("capture")).toBe("environment");
   });
 });

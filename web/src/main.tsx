@@ -9,10 +9,9 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { GlobalStyles, ThemeProvider } from "@mui/material";
 import { queryClient } from "./api/queryClient.ts";
-import { SnackbarProvider } from "notistack";
 import { globalFocusStyles, theme } from "./shared/theme.ts";
 import FrenchLocalizationProvider from "./shared/dates/FrenchLocalizationProvider.tsx";
-import AccessibleSnackbar from "./shared/components/AccessibleSnackbar.tsx";
+import ResponsiveSnackbarProvider from "./shared/components/ResponsiveSnackbarProvider.tsx";
 import CustomKeycloakProvider from "./Keycloak/CustomKeycloakProvider.tsx";
 
 createRoot(document.getElementById("root")!).render(
@@ -22,19 +21,9 @@ createRoot(document.getElementById("root")!).render(
       <ThemeProvider theme={theme}>
         <GlobalStyles styles={globalFocusStyles} />
         <FrenchLocalizationProvider>
-          <SnackbarProvider
-            maxSnack={1}
-            anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
-            Components={{
-              default: AccessibleSnackbar,
-              success: AccessibleSnackbar,
-              info: AccessibleSnackbar,
-              warning: AccessibleSnackbar,
-              error: AccessibleSnackbar,
-            }}
-          >
+          <ResponsiveSnackbarProvider>
             <App />
-          </SnackbarProvider>
+          </ResponsiveSnackbarProvider>
         </FrenchLocalizationProvider>
       </ThemeProvider>
     </QueryClientProvider>

@@ -56,6 +56,23 @@ describe("indicateur", () => {
     expect(screen.queryByRole("button", { name: /facture$|factures$/ })).toBeNull();
   });
 
+  it("affiche « Facture non applicable » sans ajout possible ni document", () => {
+    renderActions({ documentCount: 0, canAdd: false });
+    const note = screen.getByText("Facture non applicable");
+    expect(note.getAttribute("tabindex")).toBe("0");
+    expect(document.getElementById(note.getAttribute("aria-describedby")!)?.textContent).toMatch(/n.a pas de facture/);
+  });
+
+  it("n'affiche pas la mention quand un document existe", () => {
+    renderActions({ documentCount: 1, canAdd: false });
+    expect(screen.queryByText("Facture non applicable")).toBeNull();
+  });
+
+  it("garde le libellé « Facture » visible", () => {
+    renderActions({ documentCount: 0 });
+    expect(screen.getByText("Facture")).toBeTruthy();
+  });
+
   it("ouvre la liste des factures de la ligne avec ouvrir, télécharger et supprimer", async () => {
     renderActions({ documentCount: 1 });
     fireEvent.click(screen.getByRole("button", { name: "1 facture" }));

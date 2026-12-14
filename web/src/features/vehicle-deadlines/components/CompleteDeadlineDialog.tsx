@@ -150,14 +150,6 @@ export default function CompleteDeadlineDialog({
         slotProps={{ htmlInput: { maxLength: 500 } }}
         onChange={(e) => setComment(e.target.value)}
       />
-      <ReceiptField
-        file={receipt}
-        error={receiptError}
-        onChange={(file, problem) => {
-          setReceipt(file);
-          setReceiptError(problem);
-        }}
-      />
       {reasonRequired && (
         <TextField
           label="Motif"
@@ -174,6 +166,14 @@ export default function CompleteDeadlineDialog({
           {...fieldProps("reason", "Motif du relevé kilométrique")}
         />
       )}
+      <ReceiptField
+        file={receipt}
+        error={receiptError}
+        onChange={(file, problem) => {
+          setReceipt(file);
+          setReceiptError(problem);
+        }}
+      />
     </FormDialog>
   );
 }

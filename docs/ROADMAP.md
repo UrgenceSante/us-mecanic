@@ -120,7 +120,7 @@ Pièces jointes du véhicule (carte grise, attestation d'assurance…) et factur
 - [x] Factures des interventions et des dépenses (API) : ajout, liste, suppression en cascade
 - [x] Factures dans le carnet d'entretien et la liste des dépenses (front)
 - [x] (Should) Justificatif joint en marquant une échéance réalisée (fiche et tableau de bord)
-- [ ] Passe `ux` de la phase (ordinateur, iPad, téléphone) et corrections prioritaires
+- [x] Passe `ux` de la phase (ordinateur, iPad, téléphone) et corrections prioritaires
 - [x] (Could) Documents fictifs dans le script de démonstration
 
 ## Phase 7 — Notifications
