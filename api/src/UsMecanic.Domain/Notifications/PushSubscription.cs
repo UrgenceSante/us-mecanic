@@ -13,6 +13,7 @@ public sealed class PushSubscription
     public const int MaxKeyLength = 255;
     public const int MaxLabelLength = 50;
     public const int MaxUserIdLength = 200;
+    public const int MaxDeviceInfoLength = 50;
 
     private PushSubscription(
         Guid id,
@@ -20,6 +21,8 @@ public sealed class PushSubscription
         string p256dh,
         string auth,
         string? label,
+        string? browser,
+        string? os,
         IReadOnlyList<PushEventType> eventTypes,
         IReadOnlyList<Guid> companyIds,
         string? userId,
@@ -31,6 +34,8 @@ public sealed class PushSubscription
         P256dh = p256dh;
         Auth = auth;
         Label = label;
+        Browser = browser;
+        Os = os;
         EventTypes = eventTypes;
         CompanyIds = companyIds;
         UserId = userId;
@@ -48,6 +53,12 @@ public sealed class PushSubscription
     public string Auth { get; private set; }
 
     public string? Label { get; private set; }
+
+    /// <summary>Navigateur déduit de l'en-tête User-Agent (libellé seul, ex. « Chrome »).</summary>
+    public string? Browser { get; private set; }
+
+    /// <summary>Système déduit de l'en-tête User-Agent (libellé seul, ex. « iOS »).</summary>
+    public string? Os { get; private set; }
 
     /// <summary>Types d'événement suivis (au moins un).</summary>
     public IReadOnlyList<PushEventType> EventTypes { get; private set; }
@@ -75,7 +86,7 @@ public sealed class PushSubscription
 
         var d = normalized.Value;
         return Result<PushSubscription>.Success(new PushSubscription(
-            Guid.CreateVersion7(), d.Endpoint!, d.P256dh!, d.Auth!, d.Label, [.. d.EventTypes!], [.. d.CompanyIds!], CleanUserId(userId), now, now));
+            Guid.CreateVersion7(), d.Endpoint!, d.P256dh!, d.Auth!, d.Label, d.Browser, d.Os, [.. d.EventTypes!], [.. d.CompanyIds!], CleanUserId(userId), now, now));
     }
 
     /// <summary>
@@ -94,6 +105,8 @@ public sealed class PushSubscription
         P256dh = d.P256dh!;
         Auth = d.Auth!;
         Label = d.Label;
+        Browser = d.Browser ?? Browser;
+        Os = d.Os ?? Os;
         EventTypes = [.. d.EventTypes!];
         CompanyIds = [.. d.CompanyIds!];
         UserId ??= CleanUserId(userId);
@@ -144,7 +157,13 @@ public sealed class PushSubscription
 
         Guid[] companyIds = details.CompanyIds is null ? [] : [.. details.CompanyIds.Distinct()];
         return Result<PushSubscriptionDetails>.Success(
-            new PushSubscriptionDetails(endpoint, p256dh, auth, label, eventTypes, companyIds));
+            new PushSubscriptionDetails(endpoint, p256dh, auth, label, eventTypes, companyIds, CleanDeviceInfo(details.Browser), CleanDeviceInfo(details.Os)));
+    }
+
+    private static string? CleanDeviceInfo(string? value)
+    {
+        var cleaned = value?.Trim();
+        return string.IsNullOrEmpty(cleaned) ? null : cleaned.Length > MaxDeviceInfoLength ? cleaned[..MaxDeviceInfoLength] : cleaned;
     }
 
     private static string? CleanUserId(string? userId)

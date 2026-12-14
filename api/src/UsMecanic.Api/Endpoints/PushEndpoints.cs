@@ -34,10 +34,12 @@ internal static class PushEndpoints
                 TypedResults.Ok(await useCase.ExecuteAsync(ct)))
             .WithSummary("Liste les abonnements (administration) : libellé et filtres, jamais l'endpoint ni l'utilisateur");
 
-        group.MapPut("/", async (PushSubscriptionRequest request, ClaimsPrincipal user, UpsertPushSubscription useCase, CancellationToken ct) =>
+        group.MapPut("/", async (PushSubscriptionRequest request, HttpContext http, ClaimsPrincipal user, UpsertPushSubscription useCase, CancellationToken ct) =>
             {
+                var device = DeviceInfoParser.Parse(http.Request.Headers.UserAgent.ToString());
                 var details = new PushSubscriptionDetails(
-                    request.Endpoint, request.Keys?.P256dh, request.Keys?.Auth, request.Label, request.EventTypes, request.CompanyIds);
+                    request.Endpoint, request.Keys?.P256dh, request.Keys?.Auth, request.Label, request.EventTypes, request.CompanyIds,
+                    device.Browser, device.Os);
                 var result = await useCase.ExecuteAsync(details, user.FindFirstValue(ClaimTypes.NameIdentifier), ct);
                 if (result.IsFailure)
                 {

@@ -32,6 +32,8 @@ public class PushSubscriptionEndpointsTests : IClassFixture<ApiFactory>, IDispos
     private sealed record SubscriptionDto(
         Guid Id,
         string? Label,
+        string? Browser,
+        string? Os,
         List<string> EventTypes,
         List<Guid> CompanyIds,
         DateTimeOffset CreatedAt,
@@ -198,6 +200,27 @@ public class PushSubscriptionEndpointsTests : IClassFixture<ApiFactory>, IDispos
         Assert.Equal(HttpStatusCode.NoContent, (await _client.SendAsync(DeleteWithBody(endpointB))).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await _client.SendAsync(DeleteWithBody(endpointB))).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await _client.PostAsJsonAsync(Current, new { endpoint = endpointB })).StatusCode);
+    }
+
+    [Fact]
+    public async Task Deduit_navigateur_et_systeme_du_User_Agent_sans_le_conserver()
+    {
+        const string ua = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.2 Mobile/15E148 Safari/604.1";
+        var endpoint = NewEndpoint();
+        using var create = new HttpRequestMessage(HttpMethod.Put, Subscriptions) { Content = JsonContent.Create(Body(endpoint)) };
+        create.Headers.TryAddWithoutValidation("User-Agent", ua);
+
+        var created = await _client.SendAsync(create);
+        var dto = (await created.Content.ReadFromJsonAsync<SubscriptionDto>(Json))!;
+        Assert.Equal("Safari", dto.Browser);
+        Assert.Equal("iOS", dto.Os);
+        Assert.DoesNotContain("AppleWebKit", await created.Content.ReadAsStringAsync(), StringComparison.Ordinal);
+
+        using var update = new HttpRequestMessage(HttpMethod.Put, Subscriptions) { Content = JsonContent.Create(Body(endpoint)) };
+        update.Headers.TryAddWithoutValidation("User-Agent", "Mozilla/5.0 (X11; Linux x86_64; rv:121.0) Gecko/20100101 Firefox/121.0");
+        var updated = (await (await _client.SendAsync(update)).Content.ReadFromJsonAsync<SubscriptionDto>(Json))!;
+        Assert.Equal("Firefox", updated.Browser);
+        Assert.Equal("Linux", updated.Os);
     }
 
     [Fact]

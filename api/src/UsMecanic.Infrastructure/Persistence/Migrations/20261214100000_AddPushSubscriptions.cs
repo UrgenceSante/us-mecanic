@@ -20,6 +20,8 @@ namespace UsMecanic.Infrastructure.Persistence.Migrations
                     p256dh = table.Column<string>(type: "character varying(255)", maxLength: 255, nullable: false),
                     auth = table.Column<string>(type: "character varying(255)", maxLength: 255, nullable: false),
                     label = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: true),
+                    browser = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: true),
+                    os = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: true),
                     event_types = table.Column<int[]>(type: "integer[]", nullable: false),
                     company_ids = table.Column<Guid[]>(type: "uuid[]", nullable: false),
                     user_id = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: true),

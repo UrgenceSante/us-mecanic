@@ -18,6 +18,8 @@ internal sealed class PushSubscriptionConfiguration : IEntityTypeConfiguration<P
         builder.Property(s => s.P256dh).HasMaxLength(PushSubscription.MaxKeyLength).IsRequired();
         builder.Property(s => s.Auth).HasMaxLength(PushSubscription.MaxKeyLength).IsRequired();
         builder.Property(s => s.Label).HasMaxLength(PushSubscription.MaxLabelLength);
+        builder.Property(s => s.Browser).HasMaxLength(PushSubscription.MaxDeviceInfoLength);
+        builder.Property(s => s.Os).HasMaxLength(PushSubscription.MaxDeviceInfoLength);
         builder.Property(s => s.UserId).HasMaxLength(PushSubscription.MaxUserIdLength);
 
         // Filtres : tableaux PostgreSQL (types d'événement en entiers, sociétés en uuid ; vide = toutes).

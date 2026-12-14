@@ -534,6 +534,11 @@ namespace UsMecanic.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(255)")
                         .HasColumnName("auth");
 
+                    b.Property<string>("Browser")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("browser");
+
                     b.PrimitiveCollection<Guid[]>("CompanyIds")
                         .IsRequired()
                         .HasColumnType("uuid[]")
@@ -562,6 +567,11 @@ namespace UsMecanic.Infrastructure.Persistence.Migrations
                     b.Property<DateTimeOffset?>("LastSuccessAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("last_success_at");
+
+                    b.Property<string>("Os")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("os");
 
                     b.Property<string>("P256dh")
                         .IsRequired()

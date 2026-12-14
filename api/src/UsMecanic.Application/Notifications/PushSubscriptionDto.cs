@@ -9,6 +9,8 @@ namespace UsMecanic.Application.Notifications;
 public sealed record PushSubscriptionDto(
     Guid Id,
     string? Label,
+    string? Browser,
+    string? Os,
     IReadOnlyList<PushEventType> EventTypes,
     IReadOnlyList<Guid> CompanyIds,
     DateTimeOffset CreatedAt,
@@ -22,6 +24,8 @@ public sealed record PushSubscriptionDto(
         return new(
             subscription.Id,
             subscription.Label,
+            subscription.Browser,
+            subscription.Os,
             subscription.EventTypes,
             subscription.CompanyIds,
             subscription.CreatedAt,

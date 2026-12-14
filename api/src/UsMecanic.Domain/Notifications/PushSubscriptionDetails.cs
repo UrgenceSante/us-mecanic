@@ -10,4 +10,6 @@ public sealed record PushSubscriptionDetails(
     string? Auth,
     string? Label,
     IReadOnlyCollection<PushEventType>? EventTypes,
-    IReadOnlyCollection<Guid>? CompanyIds);
+    IReadOnlyCollection<Guid>? CompanyIds,
+    string? Browser = null,
+    string? Os = null);
