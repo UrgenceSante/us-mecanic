@@ -1,4 +1,4 @@
-import { Button, FormHelperText, FormLabel } from "@mui/material";
+import { Button, FormLabel } from "@mui/material";
 import DocumentFilePicker from "../../documents/components/DocumentFilePicker";
 
 interface ReceiptFieldProps {
@@ -14,7 +14,6 @@ export default function ReceiptField({ file, error, onChange }: ReceiptFieldProp
       <FormLabel id="receipt-label" component="div">
         Justificatif (facultatif)
       </FormLabel>
-      <FormHelperText sx={{ marginTop: 0, marginBottom: 0.5 }}>PDF, JPEG ou PNG, 10 Mo max</FormHelperText>
       <DocumentFilePicker file={file} error={error} onChange={onChange} />
       {(file || error) && (
         <Button size="small" onClick={() => onChange(null, null)}>

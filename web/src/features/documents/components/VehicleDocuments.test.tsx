@@ -149,6 +149,12 @@ describe("VehicleDocuments", () => {
     expect(screen.getByText(/contrat\.pdf/)).toBeTruthy();
   });
 
+  it("affiche l'aide sur les formats dès l'ouverture du dialogue", async () => {
+    renderSection();
+    await openAddDialog();
+    expect(screen.getByText("PDF, JPEG ou PNG, 10 Mo max")).toBeTruthy();
+  });
+
   it("propose la prise de photo sur mobile seulement", async () => {
     stubMobile(true);
     renderSection();

@@ -1,6 +1,6 @@
 import NoteAddIcon from "@mui/icons-material/NoteAdd";
 import AttachFileIcon from "@mui/icons-material/AttachFile";
-import { Box, Button, Stack } from "@mui/material";
+import { Button, Stack, Typography } from "@mui/material";
 import { useState } from "react";
 import useNotifSnack from "../../../hooks/useNotifSnack";
 import { documentErrorMessage } from "../api/documentErrors";
@@ -55,13 +55,21 @@ export default function InvoiceActions({ vehicleId, target, date, documentCount,
           aria-label={`Ajouter une facture à ${ownerPhrase}`}
           title="Ajouter une facture"
           startIcon={<NoteAddIcon fontSize="small" />}
-          sx={{ ...touchTarget, "& .MuiButton-startIcon": { marginRight: { xs: 0, sm: 0.5 }, marginLeft: { xs: 0, sm: -0.5 } } }}
+          sx={touchTarget}
           onClick={() => setAdding(true)}
         >
-          <Box component="span" aria-hidden sx={{ display: { xs: "none", sm: "inline" } }}>
-            Facture
-          </Box>
+          Facture
         </Button>
+      )}
+      {!canAdd && documentCount === 0 && (
+        <Typography
+          variant="body2"
+          color="text.secondary"
+          title="Une dépense d'utilisation courante ou importée n'a pas de facture"
+          aria-label="Facture non applicable : une dépense d'utilisation courante ou importée n'a pas de facture"
+        >
+          Facture non applicable
+        </Typography>
       )}
       {listing && <InvoiceListDialog vehicleId={vehicleId} target={target} ownerPhrase={ownerPhrase} onClose={() => setListing(false)} />}
       {adding && (
