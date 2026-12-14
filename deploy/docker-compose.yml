@@ -33,6 +33,12 @@ services:
       Auth__Audience: ${API_AUTH_AUDIENCE:-}
       Auth__Disabled: ${API_AUTH_DISABLED:-}
       Cors__AllowedOrigins__0: ${API_CORS_ORIGIN:-}
+      # Notifications push (VAPID) : sans clés, les notifications sont désactivées et l'API démarre normalement
+      Push__PublicKey: ${PUSH_VAPID_PUBLIC_KEY:-}
+      Push__PrivateKey: ${PUSH_VAPID_PRIVATE_KEY:-}
+      Push__Contact: ${PUSH_CONTACT:-}
+      Push__DailyRunAt: ${PUSH_DAILY_RUN_AT:-07:00}
+      Push__DailyRunEnabled: ${PUSH_DAILY_RUN_ENABLED:-true}
       # Les migrations sont appliquées au démarrage de l'API (Database__MigrateOnStartup)
       ConnectionStrings__Default: Host=db;Port=5432;Database=us_mecanic;Username=us_mecanic;Password=${DB_PASSWORD:?DB_PASSWORD manquant}
 
