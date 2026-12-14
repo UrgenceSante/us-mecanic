@@ -10,6 +10,7 @@ export const mainNavItems: NavItem[] = [
   { label: "Tableau de bord", to: "/", end: true },
   { label: "Parc", to: "/vehicles" },
   { label: "Coûts", to: "/costs" },
+  { label: "Mes notifications", to: "/notifications" },
 ];
 
 /** Référentiels et pages d'administration, regroupés dans un menu. */
@@ -25,7 +26,11 @@ export const adminNavItems: NavItem[] = [
 ];
 
 /** Accueil de l'administration, en tête du menu. */
-export const adminHomeItem: NavItem = { label: "Vue d'ensemble", to: "/admin", end: true };
+export const adminHomeItem: NavItem = {
+  label: "Vue d'ensemble",
+  to: "/admin",
+  end: true,
+};
 
 /** Entrées du menu Administration : l'accueil, puis les référentiels. */
 export const adminMenuItems: NavItem[] = [adminHomeItem, ...adminNavItems];

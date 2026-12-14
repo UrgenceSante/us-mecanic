@@ -135,7 +135,7 @@ quotidiennes (échéances, actions en retard), sans doublon.
       notification de test ; logs sans endpoint ni identifiant
 - [ ] Déploiement : secrets VAPID dans `deploy/` et la documentation (PR soumise à l'accord du propriétaire)
 - [x] Front : manifeste web et service worker minimal (réception push, clic vers la fiche véhicule)
-- [ ] Écran « Notifications » : activer / désactiver sur cet appareil, libellé, filtres, test ; retrait de
+- [x] Écran « Notifications » : activer / désactiver sur cet appareil, libellé, filtres, test ; retrait de
       l'écran historique `components/Subscription/` (même URL)
 - [x] Écran d'administration des appareils abonnés (liste, suppression)
 - [x] Alertes immédiates de problèmes : signalé, devenu immobilisant ; journal des alertes émises (sans doublon)

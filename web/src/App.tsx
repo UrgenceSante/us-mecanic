@@ -1,6 +1,7 @@
 import "./App.css";
 import { HashRouter, Route, Routes } from "react-router";
 import DashboardPage from "./features/dashboard/pages/DashboardPage";
+import NotificationsPage from "./features/notifications/pages/NotificationsPage";
 import PushSubscriptionsPage from "./features/push-subscriptions/pages/PushSubscriptionsPage";
 import GeolocPage from "./pages/GeolocPage";
 import AppLayout from "./pages/AppLayout";
@@ -52,6 +53,7 @@ function App() {
               <Route path="/deadline-types" element={<DeadlineTypesPage />} />
               <Route path="/vehicles/:vehicleId" element={<VehicleDetailPage />} />
               <Route path="/problems/:problemId" element={<ProblemDetailPage />} />
+              <Route path="/notifications" element={<NotificationsPage />} />
               <Route path="/notification-subscriptions" element={<PushSubscriptionsPage />} />
               <Route path="/geoloc/:immat/:tripId" element={<GeolocPage />} />
             </Route>
