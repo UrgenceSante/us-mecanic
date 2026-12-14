@@ -1,4 +1,8 @@
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using UsMecanic.Application.Notifications;
+using UsMecanic.Domain.Notifications;
 
 namespace UsMecanic.Api.IntegrationTests;
 
@@ -16,10 +20,13 @@ internal sealed class WebApplicationFactoryHolder : IDisposable
             builder.UseSetting("Push:PublicKey", PublicKey);
             builder.UseSetting("Push:PrivateKey", "cle-privee-de-test");
             builder.UseSetting("Push:Contact", "mailto:test@example.test");
+            builder.ConfigureServices(services => services.Replace(ServiceDescriptor.Singleton<IPushSender>(Sender)));
         });
         Client = CreateClientWithUser(_factory);
         Anonymous = _factory.CreateClient();
     }
+
+    public StubPushSender Sender { get; } = new();
 
     public HttpClient Client { get; }
 
@@ -37,5 +44,17 @@ internal sealed class WebApplicationFactoryHolder : IDisposable
         var client = factory.CreateClient();
         client.DefaultRequestHeaders.Add(ApiFactory.UserHeader, "testeur");
         return client;
+    }
+}
+
+/// <summary>Faux port d'envoi : aucun appel à un vrai service push.</summary>
+internal sealed class StubPushSender : IPushSender
+{
+    public List<PushMessage> Sent { get; } = [];
+
+    public Task<PushSendStatus> SendAsync(PushSubscription subscription, PushMessage message, CancellationToken cancellationToken)
+    {
+        Sent.Add(message);
+        return Task.FromResult(PushSendStatus.Success);
     }
 }
