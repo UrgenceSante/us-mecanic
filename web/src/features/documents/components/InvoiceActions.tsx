@@ -3,12 +3,14 @@ import AttachFileIcon from "@mui/icons-material/AttachFile";
 import { Box, Button, Stack, Tooltip, Typography } from "@mui/material";
 import { useId, useState } from "react";
 import useNotifSnack from "../../../hooks/useNotifSnack";
-import { visuallyHidden } from "@mui/utils";
 import { documentErrorMessage } from "../api/documentErrors";
 import { useAddInvoice } from "../api/documentQueries";
 import type { InvoiceTarget } from "../types/document";
 import AddDocumentDialog from "./AddDocumentDialog";
 import InvoiceListDialog from "./InvoiceListDialog";
+
+/** Masqué à l'écran, lu par les lecteurs d'écran (équivalent de `visuallyHidden`). */
+const visuallyHidden = { border: 0, clip: "rect(0 0 0 0)", height: "1px", margin: "-1px", overflow: "hidden", padding: 0, position: "absolute", whiteSpace: "nowrap", width: "1px" } as const;
 
 interface InvoiceActionsProps {
   vehicleId: string;
