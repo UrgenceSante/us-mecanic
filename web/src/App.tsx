@@ -1,7 +1,7 @@
 import "./App.css";
 import { HashRouter, Route, Routes } from "react-router";
 import DashboardPage from "./features/dashboard/pages/DashboardPage";
-import SubscriptionContainer from "./components/Subscription/SubscriptionContainer";
+import NotificationsPage from "./features/notifications/pages/NotificationsPage";
 import GeolocPage from "./pages/GeolocPage";
 import AppLayout from "./pages/AppLayout";
 import RequireAuth from "./Keycloak/RequireAuth";
@@ -54,7 +54,7 @@ function App() {
               <Route path="/problems/:problemId" element={<ProblemDetailPage />} />
               <Route
                 path="/notification-subscriptions"
-                element={<SubscriptionContainer />}
+                element={<NotificationsPage />}
               />
               <Route path="/geoloc/:immat/:tripId" element={<GeolocPage />} />
             </Route>
