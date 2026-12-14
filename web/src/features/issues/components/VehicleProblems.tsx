@@ -5,6 +5,7 @@ import { useProblemReferences } from "../../problem-references/api/problemRefere
 import { formatDateOnly } from "../../vehicles/components/vehicleForm";
 import { useVehicleProblems } from "../api/problemQueries";
 import { problemStatusLabels } from "../types/labels";
+import { vehicleOrigin } from "../types/problemOrigin";
 
 /** Vue « Problèmes » de la fiche véhicule, dans l'ordre renvoyé par l'API (plus récent d'abord). */
 export default function VehicleProblems({ vehicleId }: { vehicleId: string }) {
@@ -35,7 +36,7 @@ export default function VehicleProblems({ vehicleId }: { vehicleId: string }) {
               <Typography variant="body2" minWidth={80}>
                 {problemStatusLabels[p.status]}
               </Typography>
-              <MuiLink component={Link} to={`/problems/${p.id}`} flexGrow={1}>
+              <MuiLink component={Link} to={`/problems/${p.id}`} state={{ origin: vehicleOrigin(vehicleId) }} flexGrow={1}>
                 {p.description}
               </MuiLink>
               <Typography variant="body2" color="text.secondary">

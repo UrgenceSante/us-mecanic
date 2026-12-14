@@ -1,5 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { createGarage, deactivateGarage, reactivateGarage, listGarages, renameGarage } from "./garagesApi";
+import {
+  createGarage,
+  deactivateGarage,
+  reactivateGarage,
+  listGarages,
+  renameGarage,
+} from "./garagesApi";
 
 export const garageKeys = {
   all: ["garages"] as const,

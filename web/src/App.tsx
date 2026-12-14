@@ -21,6 +21,7 @@ import ProblemReferencesPage from "./features/problem-references/pages/ProblemRe
 import VehicleTypesPage from "./features/vehicle-types/pages/VehicleTypesPage";
 import DeadlineTypesPage from "./features/deadline-types/pages/DeadlineTypesPage";
 import ProblemDetailPage from "./features/issues/pages/ProblemDetailPage";
+import AdminHomePage from "./features/admin/pages/AdminHomePage";
 
 function App() {
   return (
@@ -41,6 +42,7 @@ function App() {
               <Route path="/costs" element={<CostSummaryPage />} />
               <Route path="/vehicles" element={<VehicleListPage />} />
               <Route path="/vehicles/import" element={<VehicleImportPage />} />
+              <Route path="/admin" element={<AdminHomePage />} />
               <Route path="/vehicle-types" element={<VehicleTypesPage />} />
               <Route path="/companies" element={<CompaniesPage />} />
               <Route path="/garages" element={<GaragesPage />} />

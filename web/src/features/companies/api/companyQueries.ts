@@ -1,5 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { createCompany, deactivateCompany, reactivateCompany, listCompanies, renameCompany } from "./companiesApi";
+import {
+  createCompany,
+  deactivateCompany,
+  reactivateCompany,
+  listCompanies,
+  renameCompany,
+} from "./companiesApi";
 
 export const companyKeys = {
   all: ["companies"] as const,

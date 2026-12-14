@@ -192,4 +192,31 @@ describe("VehicleMileage", () => {
       ),
     ).toBeInTheDocument();
   });
+
+  it("limite l'historique aux 5 derniers relevés, « Voir tout » affiche le reste", async () => {
+    api.listMileageReadings.mockResolvedValue(
+      Array.from({ length: 7 }, (_, n) => ({
+        id: `r${n}`,
+        vehicleId: "v1",
+        date: `2026-03-${String(20 - n).padStart(2, "0")}`,
+        kilometers: 12000 - n * 100,
+        reason: null,
+        recordedAt: "",
+      })),
+    );
+    renderBlock();
+
+    await screen.findByText(/20\/03\/2026 :/);
+    expect(screen.getAllByRole("listitem")).toHaveLength(5);
+    fireEvent.click(screen.getByRole("button", { name: "Voir tout (7 relevés)" }));
+    expect(screen.getAllByRole("listitem")).toHaveLength(7);
+    fireEvent.click(screen.getByRole("button", { name: "Voir moins" }));
+    expect(screen.getAllByRole("listitem")).toHaveLength(5);
+  });
+
+  it("n'affiche pas « Voir tout » avec 5 relevés ou moins", async () => {
+    renderBlock();
+    await screen.findByText("Motif : Compteur changé");
+    expect(screen.queryByRole("button", { name: /Voir tout/ })).not.toBeInTheDocument();
+  });
 });

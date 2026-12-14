@@ -21,7 +21,7 @@ interface FormDialogProps {
 }
 
 const firstFieldSelector =
-  "input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([disabled]):not([readonly]):not([aria-hidden=true]), textarea:not([disabled]):not([readonly]), [role=combobox]:not([aria-disabled=true])";
+  "input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([disabled]):not([readonly]):not([aria-hidden=true]), textarea:not([disabled]):not([readonly]), [role=combobox]:not([aria-disabled=true]), [role=spinbutton]:not([aria-disabled=true])";
 
 const buttonSx = { minHeight: 44 };
 
@@ -55,7 +55,7 @@ export default function FormDialog(props: FormDialogProps) {
     >
       <form noValidate onSubmit={handleSubmit}>
         <DialogTitle id={titleId}>{title}</DialogTitle>
-        <DialogContent ref={content}>
+        <DialogContent ref={content} sx={{ pt: 1 }}>
           {error && (
             <Alert severity="error" role="alert" sx={{ marginBottom: 2 }}>
               {error}

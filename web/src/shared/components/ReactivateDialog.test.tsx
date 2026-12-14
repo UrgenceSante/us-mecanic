@@ -24,6 +24,15 @@ describe("ReactivateDialog", () => {
   });
 });
 
+describe("ReactivateDialog (erreur et typographie)", () => {
+  it("affiche l'erreur dans le dialogue et lie guillemets et point d'interrogation par des espaces insécables", () => {
+    render(<ReactivateDialog definite="le garage" name="Martin" submitting={false} error="Ce garage n'existe plus." onConfirm={vi.fn()} onClose={vi.fn()} />);
+
+    expect(screen.getByRole("alert")).toHaveTextContent("Ce garage n'existe plus.");
+    expect(screen.getByText(/Martin/).textContent).toContain("garage\u00a0«\u00a0Martin\u00a0»\u00a0?");
+  });
+});
+
 describe("ReactivateButton", () => {
   it("expose « Réactiver X » comme nom accessible et déclenche l'action", () => {
     const onClick = vi.fn();

@@ -25,7 +25,8 @@ public class VehicleDeadlineCompletionEndpointsTests : IClassFixture<ApiFactory>
         DateOnly? DueDate,
         int? DueKm,
         bool IsClosed,
-        string? Status);
+        string? Status,
+        Guid? InterventionId = null);
 
     private sealed record ReadingDto(Guid Id, DateOnly Date, int Kilometers, string? Reason);
 
@@ -203,8 +204,10 @@ public class VehicleDeadlineCompletionEndpointsTests : IClassFixture<ApiFactory>
         var response = await _client.PostAsJsonAsync(CompletionsUri(vehicleId, deadline.Id), new { date, comment = "Remplacement des plaquettes" });
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var completed = (await response.Content.ReadFromJsonAsync<DeadlineDto>(Json))!;
         var interventions = await _client.GetFromJsonAsync<List<InterventionDto>>(InterventionsUri(vehicleId), Json);
         var intervention = Assert.Single(interventions!);
+        Assert.Equal(intervention.Id, completed.InterventionId);
         Assert.Equal(date, intervention.Date);
         Assert.Equal("Remplacement des plaquettes", intervention.Work);
         Assert.Null(intervention.Garage);
