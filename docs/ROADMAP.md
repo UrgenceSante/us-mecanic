@@ -139,7 +139,7 @@ quotidiennes (échéances, actions en retard), sans doublon.
       l'écran historique `components/Subscription/` (même URL)
 - [x] Écran d'administration des appareils abonnés (liste, suppression)
 - [x] Alertes immédiates de problèmes : signalé, devenu immobilisant ; journal des alertes émises (sans doublon)
-- [ ] Traitement quotidien (hosted service) : échéances Proche / Dépassée, actions en retard, rattrapage au
+- [x] Traitement quotidien (hosted service) : échéances Proche / Dépassée, actions en retard, rattrapage au
       démarrage, amorçage silencieux, filtres société et type
 - [ ] Regroupement au-delà de 5 alertes par abonnement et contenu des notifications (sans donnée personnelle)
 - [ ] Passe `ux` de la phase (ordinateur, iPad installé, téléphone) et corrections prioritaires

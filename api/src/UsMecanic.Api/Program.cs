@@ -2,6 +2,7 @@ using System.Text.Json.Serialization;
 using Scalar.AspNetCore;
 using UsMecanic.Api.Configuration;
 using UsMecanic.Api.Endpoints;
+using UsMecanic.Api.Notifications;
 using UsMecanic.Application;
 using UsMecanic.Infrastructure;
 using UsMecanic.Infrastructure.Persistence;
@@ -15,6 +16,12 @@ builder.Services
     .AddFrontCors(builder.Configuration)
     .AddProblemDetails()
     .AddHealthChecks();
+
+// Traitement quotidien des alertes ; désactivable (tests, outillage) avec Push:DailyRunEnabled=false.
+if (builder.Configuration.GetValue("Push:DailyRunEnabled", defaultValue: true))
+{
+    builder.Services.AddHostedService<DailyAlertsHostedService>();
+}
 
 builder.Services.ConfigureHttpJsonOptions(options =>
     options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
